@@ -1,0 +1,1 @@
+window.FK_CONFIG={GOOGLE_MAPS_KEY:'AIzaSyDm4gpBHru3r5d4m8jQ9ktlw6TXvf4_D7M'};
