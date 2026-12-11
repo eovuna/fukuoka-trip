@@ -60,6 +60,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="wrap tabs" role="tablist" aria-label="목록 종류">
     <button class="tab" role="tab" id="t-plan" data-t="plan" aria-selected="true">일정</button>
     <button class="tab" role="tab" id="t-map" data-t="map" aria-selected="false">지도</button>
+    <button class="tab" role="tab" id="t-wish" data-t="wish" aria-selected="false">가고싶어요</button>
     <button class="tab" role="tab" id="t-shop" data-t="shop" aria-selected="false">쇼핑템</button>
     <button class="tab" role="tab" id="t-cv" data-t="cv" aria-selected="false">편의점</button>
   </div>
@@ -545,13 +546,13 @@ const TX={shop:['인스타에서 가장 많이 추천한 일본 쇼핑템','',''
 cv:['인스타에서 가장 많이 추천한 일본 편의점템','','','메뉴·편의점으로 검색 (예: 고구마, 로손, 푸딩)']};
 const REF={shop:['일본 쇼핑 추천 모음 ↗','https://hyeeat0001.pages.dev/','hyeeat0001.pages.dev'],cv:['영맛살의 일본 편의점 도감 ↗','https://convini.youngmatsal.workers.dev/','convini.youngmatsal.workers.dev']};
 const HIDE=['.ctl','main.wrap','#podium','#tipsShop','#tipsCv','.fine'];
-const HASH={plan:'#plan',map:'#fukuoka',shop:'#shopping',cv:'#conbini'};
-function setTab(t,push){const alt=t==='map'||t==='plan';
- window.showMap&&showMap(t==='map');window.showPlan&&showPlan(t==='plan');
+const HASH={plan:'#plan',map:'#fukuoka',wish:'#wish',shop:'#shopping',cv:'#conbini'};
+function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish';
+ window.showMap&&showMap(t==='map');window.showPlan&&showPlan(t==='plan');window.showWish&&showWish(t==='wish');
  HIDE.forEach(s=>{const e=document.querySelector(s);if(e)e.style.display=alt?'none':''});
  if(alt){document.getElementById('lead').hidden=true;document.getElementById('note').hidden=true;
-  document.getElementById('ref').style.display=t==='map'?'none':'';document.getElementById('ref').innerHTML='<span>안내</span><span>지도에서 고른 장소를 시간 칸에 넣고, 빈 칸엔 메모를 적어요. 일정은 이 브라우저에 자동 저장돼요.</span>';
-  document.getElementById('title').textContent=t==='map'?'후쿠오카 쇼핑·맛집·관광 지도':'후쿠오카 여행 일정';document.getElementById('title').classList.toggle('one',t==='map');
+  document.getElementById('ref').style.display=t==='map'?'none':'';document.getElementById('ref').innerHTML=t==='wish'?'<span>안내</span><span>지도에서 장소를 열고 「♡ 가고싶어요」를 누르면 여기에 모여요. 다른 사람이 찜한 곳도 함께 보여요.</span>':'<span>안내</span><span>지도에서 고른 장소를 시간 칸에 넣고, 빈 칸엔 메모를 적어요. 일정은 이 브라우저에 자동 저장돼요.</span>';
+  document.getElementById('title').textContent=t==='map'?'후쿠오카 쇼핑·맛집·관광 지도':t==='wish'?'가고싶어요':'후쿠오카 여행 일정';document.getElementById('title').classList.toggle('one',t==='map');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   if(push)try{history.replaceState(null,'',HASH[t])}catch(e){}
   return}
@@ -562,7 +563,7 @@ function setTab(t,push){const alt=t==='map'||t==='plan';
  if(push)try{history.replaceState(null,'',tab==='cv'?'#conbini':'#shopping')}catch(e){}
  chips();podium();render();}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.t,true)});
-window.addEventListener('hashchange',()=>setTab(({'#conbini':'cv','#fukuoka':'map','#shopping':'shop'})[location.hash]||'plan'));
+window.addEventListener('hashchange',()=>setTab(({'#conbini':'cv','#fukuoka':'map','#shopping':'shop','#wish':'wish'})[location.hash]||'plan'));
 $chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;$chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 
 function render(){
@@ -681,8 +682,8 @@ function side(){const el=$('mvSide');$('mvMap').classList.toggle('adding',!!addi
   <dl class="mv-kv">${d.r?`<dt>평점</dt><dd>★ ${d.r} <span style="color:var(--mute)">(리뷰 ${d.rc.toLocaleString('ko-KR')}개)</span></dd>`:''}<dt>종류</dt><dd>${esc(d.t)}</dd>${d.p?`<dt>가격대</dt><dd>${esc(d.p)} <span style="color:var(--mute)">(1인 기준)</span></dd>`:''}${d.a?`<dt>주소</dt><dd>${esc(d.a)}</dd>`:''}</dl>
   ${d.w?`<div class="mv-note">${esc(d.w)}</div>`:''}
   <a class="mv-open" href="${gmap(d)}" target="_blank" rel="noopener noreferrer">구글지도에서 열기 · 리뷰·메뉴 보기 ↗</a>
-  <div class="mv-add" id="mvAdd"></div>${d.my?'<button type="button" class="pl-btn" id="mvDel">내 장소 삭제</button>':'<p class="mv-hint">리뷰 수·평점은 구글지도에서 확인한 값이며 시기에 따라 달라져요.</p>'}</div>`;delArm=false;
-  $('mvBack').focus({preventScroll:true});window.PlanAPI&&PlanAPI.mount($('mvAdd'),d.id);return}
+  <div class="mv-wish" id="mvWish"></div><div class="mv-add" id="mvAdd"></div>${d.my?'<button type="button" class="pl-btn" id="mvDel">내 장소 삭제</button>':'<p class="mv-hint">리뷰 수·평점은 구글지도에서 확인한 값이며 시기에 따라 달라져요.</p>'}</div>`;delArm=false;
+  $('mvBack').focus({preventScroll:true});window.PlanAPI&&PlanAPI.mount($('mvAdd'),d.id);window.Wish&&Wish.mount($('mvWish'),d.id);return}
  const list=filtered().slice().sort((a,b)=>'sft'.indexOf(a.c)-'sft'.indexOf(b.c)||b.rc-a.rc);
  el.innerHTML=`<ul class="mv-list">${list.length?list.map(d=>`<li><button type="button" class="mv-item" data-id="${d.id}"><span class="mv-dot" style="background:${CATS[d.c][1]}"></span><span><b>${esc(d.n)}</b><span class="sub">${esc(d.t)}${d.r?' · ★'+d.r:''}${d.p?' · '+esc(d.p):''}</span></span></button></li>`).join(''):'<li style="padding:16px;color:var(--mute)">조건에 맞는 장소가 없어요.</li>'}</ul>`}
 function parseMaps(u){const r={};try{const m=u.match(/\/place\/([^\/@?]+)/);if(m)r.n=decodeURIComponent(m[1].replace(/\+/g,' '));
@@ -791,6 +792,18 @@ if(location.hash==='#fukuoka')setTab('map');
 .mv-addmsg{font-size:13.5px;margin:8px 0 0}
 .mv-addmsg button{min-height:40px;padding:0 12px;margin-left:6px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 #plDir[hidden]{display:none}
+#wishView{padding:18px 0 48px}
+.wish-btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.wish-btn[aria-pressed=true]{background:var(--r);color:#fff;border-color:var(--r)}
+.wish-btn b{margin-left:4px}
+.mv-wish{margin:12px 0}
+.wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:6px}
+.wish-card{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:14px;display:flex;flex-direction:column;gap:8px}
+.wish-top{display:flex;gap:8px;align-items:center}.wish-top b{font-size:17px;line-height:1.3}
+.wish-card .sub{font-size:13px;color:var(--mute)}
+.wish-note{font-size:14px;background:var(--shelf);border-radius:10px;padding:10px}
+.wish-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.wish-empty{grid-column:1/-1;padding:28px 12px;text-align:center;color:var(--mute)}
 #plGoogle{position:absolute;inset:0;display:none}.pl-map.gm #plGoogle{display:block}.pl-map.gm #plBg,.pl-map.gm #plSvg,.pl-map.gm .pl-pins,.pl-map.gm .pl-attr{display:none}
 .pl-mapbox{margin-top:22px}.pl-mapbox h3{font-size:20px;margin:0 0 10px}
 .pl-map{position:relative;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#cfe3ee;aspect-ratio:1048/665}
@@ -805,6 +818,16 @@ if(location.hash==='#fukuoka')setTab('map');
 .pl-route em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
 @media(max-width:520px){.tab{padding:0 12px;font-size:16px;white-space:nowrap}.pl-row{grid-template-columns:56px minmax(0,1fr)}}
 </style>
+<section id="wishView" hidden>
+  <div class="wrap">
+    <div class="mv-row" id="wsChips" role="group" aria-label="분류"></div>
+    <div class="pl-bar" style="margin-top:12px">
+      <label class="pl-lab"><input type="checkbox" id="wsMine"> 내가 찜한 것만</label>
+      <span class="pl-clip sync-s"></span>
+    </div>
+    <div class="wish-grid" id="wsList"></div>
+  </div>
+</section>
 <section id="planView" hidden>
   <div class="wrap">
     <div class="pl-days" id="plDays" role="group" aria-label="날짜 선택"></div>
@@ -975,6 +998,29 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'){const i=cellEl(k).querySelector('.pl-memo');if(i){e.preventDefault();i.focus()}}
  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const h=+k.split('|')[1]+(e.key==='ArrowDown'?1:-1);if(HOURS.includes(h)){e.preventDefault();const nk=key(S.cur,h);selectCell(nk);focusCell(nk)}}});
 
+const WRAW='{"w":1}',WRE=/^w\|([A-Za-z0-9]{1,40})\|(c[0-9a-z]{4,24})$/;
+let cid=null;try{cid=localStorage.getItem('fkcid');if(!cid){cid='c'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);localStorage.setItem('fkcid',cid)}}catch(e){cid=cid||'c'+Math.random().toString(36).slice(2,10)}
+const mine=new Set(),others={},bW={};
+try{JSON.parse(localStorage.getItem('fkwish1')||'[]').forEach(i=>{if(typeof i==='string'&&/^[A-Za-z0-9]{1,40}$/.test(i))mine.add(i)})}catch(e){}
+const wkey=id=>'w|'+id+'|'+cid;
+const persistW=()=>{try{localStorage.setItem('fkwish1',JSON.stringify([...mine]))}catch(e){}};
+const wcount=id=>(others[id]?others[id].size:0)+(mine.has(id)?1:0);
+let wsCat='all',wm=null;
+function toggleWish(id){if(mine.has(id))mine.delete(id);else mine.add(id);persistW();syncSchedule();renderWishAll()}
+function renderWish(){
+ const CT=FK.CATS,q=$('wsMine').checked;
+ $('wsChips').innerHTML=[['all','전체','#888']].concat(['s','f','t'].map(c=>[c,CT[c][0],CT[c][1]])).map(([c,l,col])=>`<button type="button" class="mv-chip" data-c="${c}" aria-pressed="${wsCat===c}"><i style="background:${col}"></i>${l}</button>`).join('');
+ const list=FK.DATA.filter(d=>d.c!=='h'&&wcount(d.id)>0&&(!q||mine.has(d.id))&&(wsCat==='all'||d.c===wsCat)).sort((a,b)=>wcount(b.id)-wcount(a.id)||(b.rc||0)-(a.rc||0));
+ $('wsList').innerHTML=list.length?list.map(d=>`<div class="wish-card"><div class="wish-top"><span class="mv-dot" style="background:${CT[d.c][1]}"></span><b>${esc(d.n)}</b></div><div class="sub">${esc(d.t)}${d.r?' · ★'+d.r:''}${d.p?' · '+esc(d.p):''}${d.my?' · 내가 등록':''}</div>${d.w?`<div class="wish-note">${esc(d.w)}</div>`:''}<div class="wish-act"><button type="button" class="wish-btn" data-a="like" data-id="${d.id}" aria-pressed="${mine.has(d.id)}">${mine.has(d.id)?'♥':'♡'} 가고싶어요 <b>${wcount(d.id)}</b></button><button type="button" class="pl-btn" data-a="map" data-id="${d.id}">지도에서 보기</button></div></div>`).join(''):`<div class="wish-empty">${q?'내가 찜한 곳이 없어요.':'아직 찜한 곳이 없어요.'} 지도에서 장소를 열고 「♡ 가고싶어요」를 눌러 보세요.<br><br><button type="button" class="pl-btn" data-a="gomap">지도 보러 가기</button></div>`}
+function renderWishAll(){if(!$('wishView').hidden)renderWish();if(wm&&wm.el.isConnected)wm.draw()}
+window.Wish={mount(el,id){if(id==='HOTEL'){el.innerHTML='';wm=null;return}
+ const draw=()=>{const on=mine.has(id);el.innerHTML=`<button type="button" class="wish-btn" aria-pressed="${on}"><span aria-hidden="true">${on?'♥':'♡'}</span> 가고싶어요 <b>${wcount(id)}</b></button>`};
+ draw();wm={el,draw};el.onclick=e=>{if(e.target.closest('.wish-btn'))toggleWish(id)}}};
+window.showWish=function(on){$('wishView').hidden=!on;if(on)renderWish()};
+$('wsChips').addEventListener('click',e=>{const b=e.target.closest('.mv-chip');if(b){wsCat=b.dataset.c;renderWish()}});
+$('wsMine').addEventListener('change',renderWish);
+$('wsList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='like')toggleWish(b.dataset.id);else if(a==='map'){setTab('map',true);FK.select(b.dataset.id)}else if(a==='gomap')setTab('map',true)});
 let sOn=false,sDead=false,sRev='',sBusy=false,sT=0,sNeed=false;
 const bC={},bP={};
 const setSS=t=>document.querySelectorAll('.sync-s').forEach(e=>e.textContent=t);
@@ -1007,8 +1053,20 @@ function applyServer(d){
   if(use!==local)pc=true;
   if(use!=null)next.push(JSON.parse(use))});
  Object.keys(bP).forEach(k=>delete bP[k]);Object.assign(bP,places);
+ applyWish(d);
  if(pc)FK.setMy(next);
  if(changed){persist();if(!$('planView').hidden){if(typing())sNeed=true;else render()}}}
+function applyWish(d){
+ const sv={},no={};
+ for(const k of Object.keys(d.cells||{})){const m=WRE.exec(k);if(!m)continue;if(m[2]===cid)sv[m[1]]=1;else(no[m[1]]=no[m[1]]||new Set()).add(m[2])}
+ Object.keys(others).forEach(k=>delete others[k]);Object.assign(others,no);
+ new Set([...mine,...Object.keys(sv)]).forEach(id=>{
+  const local=mine.has(id)?WRAW:null,base=bW[wkey(id)]==null?null:bW[wkey(id)];
+  if(local!==base)return;
+  const v=sv[id]?WRAW:null;if(v===local)return;
+  if(v)mine.add(id);else mine.delete(id)});
+ Object.keys(bW).forEach(k=>delete bW[k]);Object.keys(sv).forEach(id=>bW[wkey(id)]=WRAW);
+ persistW();renderWishAll()}
 async function poll(){
  if(sBusy||sDead||document.hidden)return;sBusy=true;
  try{const d=await api('GET',null,'?rev='+encodeURIComponent(sRev));
@@ -1026,8 +1084,11 @@ async function send(){
  new Set([...Object.keys(S.cells),...Object.keys(bC)]).forEach(k=>{const l=cellStr(k),b=bC[k]==null?null:bC[k];if(l!==b){ops.push({t:'cell',k,v:l});sentC[k]=l}});
  const lm={};myList().forEach(p=>lm[p.id]=JSON.stringify(p));
  new Set([...Object.keys(lm),...Object.keys(bP)]).forEach(id=>{const l=lm[id]==null?null:lm[id],b=bP[id]==null?null:bP[id];if(l!==b){ops.push({t:'place',k:id,v:l});sentP[id]=l}});
+ const sentW={};
+ new Set([...mine,...Object.keys(bW).map(k=>k.split('|')[1])]).forEach(id=>{const l=mine.has(id)?WRAW:null,b=bW[wkey(id)]==null?null:bW[wkey(id)];if(l!==b){ops.push({t:'cell',k:wkey(id),v:l});sentW[wkey(id)]=l}});
  if(!ops.length)return;
  try{await api('POST',{ops});
+  for(const[k,v]of Object.entries(sentW)){if(v==null)delete bW[k];else bW[k]=v}
   for(const[k,v]of Object.entries(sentC)){if(v==null)delete bC[k];else bC[k]=v}
   for(const[k,v]of Object.entries(sentP)){if(v==null)delete bP[k];else bP[k]=v}
   setSS('공유 중 · '+hhmm()+' 저장됨');sRev=''}
