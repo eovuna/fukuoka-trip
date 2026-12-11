@@ -1051,10 +1051,11 @@ function renderWish(){
  $('wsChips').innerHTML=[['all','전체','#888']].concat(['s','f','t'].map(c=>[c,CT[c][0],CT[c][1]])).map(([c,l,col])=>`<button type="button" class="mv-chip" data-c="${c}" aria-pressed="${wsCat===c}"><i style="background:${col}"></i>${l}</button>`).join('');
  const list=FK.DATA.filter(d=>d.c!=='h'&&wcount(d.id)>0&&(!q||mine.has(d.id))&&(wsCat==='all'||d.c===wsCat)).sort((a,b)=>wcount(b.id)-wcount(a.id)||(b.rc||0)-(a.rc||0));
  $('wsList').innerHTML=list.length?list.map(d=>`<div class="wish-card"><div class="wish-top"><span class="mv-dot" style="background:${CT[d.c][1]}"></span><b>${esc(d.n)}</b></div><div class="sub">${esc(d.t)}${d.r?' · ★'+d.r:''}${d.p?' · '+esc(d.p):''}${d.my?' · 내가 등록':''}</div>${d.w?`<div class="wish-note">${esc(d.w)}</div>`:''}<div class="wish-act"><button type="button" class="wish-btn" data-a="like" data-id="${d.id}" aria-pressed="${mine.has(d.id)}">${mine.has(d.id)?'♥':'♡'} 가고싶어요 <b>${wcount(d.id)}</b></button><button type="button" class="pl-btn" data-a="map" data-id="${d.id}">지도에서 보기</button></div></div>`).join(''):`<div class="wish-empty">${q?'내가 찜한 곳이 없어요.':'아직 찜한 곳이 없어요.'} 지도에서 장소를 열고 「♡ 가고싶어요」를 눌러 보세요.<br><br><button type="button" class="pl-btn" data-a="gomap">지도 보러 가기</button></div>`}
-function renderWishAll(){if(!$('wishView').hidden)renderWish();if(wm&&wm.el.isConnected)wm.draw()}
+function renderWishAll(){if(!$('wishView').hidden)renderWish();if(wm&&wm.el.isConnected)wm.draw();window.FoodWish&&FoodWish()}
 window.Wish={mount(el,id){if(id==='HOTEL'){el.innerHTML='';wm=null;return}
  const draw=()=>{const on=mine.has(id);el.innerHTML=`<button type="button" class="wish-btn" aria-pressed="${on}"><span aria-hidden="true">${on?'♥':'♡'}</span> 가고싶어요 <b>${wcount(id)}</b></button>`};
- draw();wm={el,draw};el.onclick=e=>{if(e.target.closest('.wish-btn'))toggleWish(id)}}};
+ draw();wm={el,draw};el.onclick=e=>{if(e.target.closest('.wish-btn'))toggleWish(id)}},
+ has:id=>mine.has(id),count:id=>wcount(id),toggle:id=>toggleWish(id)};
 window.showWish=function(on){$('wishView').hidden=!on;if(on)renderWish()};
 $('wsChips').addEventListener('click',e=>{const b=e.target.closest('.mv-chip');if(b){wsCat=b.dataset.c;renderWish()}});
 $('wsMine').addEventListener('change',renderWish);
@@ -1154,6 +1155,8 @@ function list(){
  const sc=d=>s==='rate'?(d.r||0)*1e6+(d.rc||0):s==='rc'?(d.rc||0):s==='pos'?fd(d).pos*1e6+(d.rc||0):((d.r||0)*(d.rc||0)+4.2*30)/((d.rc||0)+30);
  return a.sort((x,y)=>sc(y)-sc(x));
 }
+const wbtn=id=>{const W=window.Wish,on=!!(W&&W.has(id));return `<button type="button" class="wish-btn" data-a="like" data-id="${esc(id)}" aria-pressed="${on}"><span aria-hidden="true">${on?'♥':'♡'}</span> 가고싶어요 <b>${W?W.count(id):0}</b></button>`};
+window.FoodWish=()=>{if($('foodView').hidden)return;$('fdList').querySelectorAll('.wish-btn[data-id]').forEach(b=>{b.outerHTML=wbtn(b.dataset.id)})};
 function render(){
  const cnt={};FK.DATA.forEach(d=>{const f=fd(d);if(f)cnt[f.g]=(cnt[f.g]||0)+1});
  const total=Object.values(cnt).reduce((a,b)=>a+b,0);
@@ -1163,12 +1166,12 @@ function render(){
   const ph=d.ph&&d.ph[0]?d.ph[0]:'img/food/'+esc(d.id)+'.jpg';
   const bar=(f.st||[]).map((v,i)=>`<i style="width:${(100*v/n).toFixed(1)}%;background:${COL[i]}" title="${5-i}점 ${v.toLocaleString()}개"></i>`).join('');
   const url=d.u&&/^https:\/\/www\.google\.com\/maps\//.test(d.u)?d.u:'https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lng;
-  return `<article class="fd-card"><div class="fd-photo"><img src="${ph}" alt="${esc(d.n)}" loading="lazy" onerror="this.remove()"><span class="fd-tag">${esc(FD.T[f.g])}</span></div><div class="fd-body"><b>${esc(d.n)}</b><div class="fd-sub">${d.r?'★'+d.r:''}${d.rc?' ('+d.rc.toLocaleString()+')':''}${d.p?' · '+esc(d.p):''}</div>${f.st?`<div><div class="fd-bar" role="img" aria-label="별점 분포">${bar}</div><div class="fd-pos"><span>4~5점 <b>${f.pos}%</b></span><span>${n.toLocaleString()}개 리뷰 기준</span></div></div>`:''}<div class="fd-kw">${f.k.map(k=>`<span>${esc(k)}</span>`).join('')}</div>${f.n?`<div class="fd-sum">${esc(f.n)}</div>`:''}<div class="fd-act"><button type="button" class="pl-btn" data-a="map" data-id="${esc(d.id)}">지도에서 보기</button><a class="pl-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">구글지도</a></div></div></article>`}).join(''):'<div class="wish-empty">조건에 맞는 가게가 없어요.</div>';
+  return `<article class="fd-card"><div class="fd-photo"><img src="${ph}" alt="${esc(d.n)}" loading="lazy" onerror="this.remove()"><span class="fd-tag">${esc(FD.T[f.g])}</span></div><div class="fd-body"><b>${esc(d.n)}</b><div class="fd-sub">${d.r?'★'+d.r:''}${d.rc?' ('+d.rc.toLocaleString()+')':''}${d.p?' · '+esc(d.p):''}</div>${f.st?`<div><div class="fd-bar" role="img" aria-label="별점 분포">${bar}</div><div class="fd-pos"><span>4~5점 <b>${f.pos}%</b></span><span>${n.toLocaleString()}개 리뷰 기준</span></div></div>`:''}<div class="fd-kw">${f.k.map(k=>`<span>${esc(k)}</span>`).join('')}</div>${f.n?`<div class="fd-sum">${esc(f.n)}</div>`:''}<div class="fd-act">${wbtn(d.id)}<a class="pl-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">구글지도</a></div></div></article>`}).join(''):'<div class="wish-empty">조건에 맞는 가게가 없어요.</div>';
 }
 window.showFood=function(on){$('foodView').hidden=!on;if(on)render()};
 $('fdChips').addEventListener('click',e=>{const b=e.target.closest('.mv-chip');if(b){fg=b.dataset.g;render()}});
 $('fdQ').addEventListener('input',render);$('fdSort').addEventListener('change',render);
-$('fdList').addEventListener('click',e=>{const b=e.target.closest('[data-a=map]');if(b){setTab('map',true);FK.select(b.dataset.id)}});
+$('fdList').addEventListener('click',e=>{const b=e.target.closest('[data-a=like]');if(b&&window.Wish)Wish.toggle(b.dataset.id)});
 if(location.hash==='#food')setTab('food');
 }
 </script>
