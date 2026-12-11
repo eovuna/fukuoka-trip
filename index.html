@@ -60,6 +60,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="wrap tabs" role="tablist" aria-label="목록 종류">
     <button class="tab" role="tab" id="t-plan" data-t="plan" aria-selected="true">일정</button>
     <button class="tab" role="tab" id="t-map" data-t="map" aria-selected="false">지도</button>
+    <button class="tab" role="tab" id="t-food" data-t="food" aria-selected="false">맛집</button>
     <button class="tab" role="tab" id="t-wish" data-t="wish" aria-selected="false">가고싶어요</button>
     <button class="tab" role="tab" id="t-shop" data-t="shop" aria-selected="false">쇼핑템</button>
     <button class="tab" role="tab" id="t-cv" data-t="cv" aria-selected="false">편의점</button>
@@ -546,13 +547,13 @@ const TX={shop:['인스타에서 가장 많이 추천한 일본 쇼핑템','',''
 cv:['인스타에서 가장 많이 추천한 일본 편의점템','','','메뉴·편의점으로 검색 (예: 고구마, 로손, 푸딩)']};
 const REF={shop:['일본 쇼핑 추천 모음 ↗','https://hyeeat0001.pages.dev/','hyeeat0001.pages.dev'],cv:['영맛살의 일본 편의점 도감 ↗','https://convini.youngmatsal.workers.dev/','convini.youngmatsal.workers.dev']};
 const HIDE=['.ctl','main.wrap','#podium','#tipsShop','#tipsCv','.fine'];
-const HASH={plan:'#plan',map:'#fukuoka',wish:'#wish',shop:'#shopping',cv:'#conbini'};
-function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish';
- window.showMap&&showMap(t==='map');window.showPlan&&showPlan(t==='plan');window.showWish&&showWish(t==='wish');
+const HASH={plan:'#plan',map:'#fukuoka',food:'#food',wish:'#wish',shop:'#shopping',cv:'#conbini'};
+function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish'||t==='food';
+ window.showMap&&showMap(t==='map');window.showPlan&&showPlan(t==='plan');window.showWish&&showWish(t==='wish');window.showFood&&showFood(t==='food');
  HIDE.forEach(s=>{const e=document.querySelector(s);if(e)e.style.display=alt?'none':''});
  if(alt){document.getElementById('lead').hidden=true;document.getElementById('note').hidden=true;
-  document.getElementById('ref').style.display=t==='map'?'none':'';document.getElementById('ref').innerHTML=t==='wish'?'<span>안내</span><span>지도에서 장소를 열고 「♡ 가고싶어요」를 누르면 여기에 모여요. 다른 사람이 찜한 곳도 함께 보여요.</span>':'<span>안내</span><span>지도에서 고른 장소를 시간 칸에 넣고, 빈 칸엔 메모를 적어요. 일정은 이 브라우저에 자동 저장돼요.</span>';
-  document.getElementById('title').textContent=t==='map'?'후쿠오카 쇼핑·맛집·관광 지도':t==='wish'?'가고싶어요':'후쿠오카 여행 일정';document.getElementById('title').classList.toggle('one',t==='map');
+  document.getElementById('ref').style.display=t==='map'?'none':'';document.getElementById('ref').innerHTML=t==='food'?'<span>안내</span><span>사진·별점·키워드는 구글지도 기준이에요. 별점 분포는 전체 리뷰 집계, 키워드는 리뷰에서 자주 나온 주제어, 한 줄 요약은 이를 바탕으로 정리했어요.</span>':t==='wish'?'<span>안내</span><span>지도에서 장소를 열고 「♡ 가고싶어요」를 누르면 여기에 모여요. 다른 사람이 찜한 곳도 함께 보여요.</span>':'<span>안내</span><span>지도에서 고른 장소를 시간 칸에 넣고, 빈 칸엔 메모를 적어요. 일정은 이 브라우저에 자동 저장돼요.</span>';
+  document.getElementById('title').textContent=t==='map'?'후쿠오카 쇼핑·맛집·관광 지도':t==='wish'?'가고싶어요':t==='food'?'후쿠오카 맛집':'후쿠오카 여행 일정';document.getElementById('title').classList.toggle('one',t==='map');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   if(push)try{history.replaceState(null,'',HASH[t])}catch(e){}
   return}
@@ -563,7 +564,7 @@ function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish';
  if(push)try{history.replaceState(null,'',tab==='cv'?'#conbini':'#shopping')}catch(e){}
  chips();podium();render();}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.t,true)});
-window.addEventListener('hashchange',()=>setTab(({'#conbini':'cv','#fukuoka':'map','#shopping':'shop','#wish':'wish'})[location.hash]||'plan'));
+window.addEventListener('hashchange',()=>setTab(({'#conbini':'cv','#fukuoka':'map','#shopping':'shop','#wish':'wish','#food':'food'})[location.hash]||'plan'));
 $chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;$chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 
 function render(){
@@ -654,7 +655,7 @@ const CATS={s:['쇼핑','#e5262a','🛍'],f:['맛집·카페','#f08a00','🍴'],
 const MYKEY='fkmy1';let adding=null,delArm=false;
 const URL_OK=/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)/;
 function cleanMy(d){if(!d||typeof d.id!=='string'||d.id.length>40||d.id==='HOTEL'||typeof d.n!=='string'||!d.n.trim()||d.n.length>60||typeof d.lat!=='number'||typeof d.lng!=='number'||!isFinite(d.lat)||!isFinite(d.lng)||!CATS[d.c]||d.c==='h')return null;
- const u=String(d.u||'');return{id:d.id,n:d.n,c:d.c,lat:d.lat,lng:d.lng,r:0,rc:0,a:'',t:CATS[d.c][0],p:'',s:'fav',w:String(d.w||'').slice(0,200),u:URL_OK.test(u)?u.slice(0,600):'',my:1}}
+ const u=String(d.u||'');return{id:d.id,n:d.n,c:d.c,lat:d.lat,lng:d.lng,r:0,rc:0,a:'',t:CATS[d.c][0],p:'',s:'fav',w:String(d.w||'').slice(0,200),u:URL_OK.test(u)?u.slice(0,600):'',ph:(Array.isArray(d.ph)?d.ph:[]).filter(x=>typeof x==='string'&&x.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x)).slice(0,3),my:1}}
 function loadMy(){try{const a=JSON.parse(localStorage.getItem(MYKEY)||'[]');if(Array.isArray(a))a.forEach(x=>{const d=cleanMy(x);if(d)DATA.push(d)})}catch(e){}}
 function saveMy(){try{localStorage.setItem(MYKEY,JSON.stringify(DATA.filter(d=>d.my)))}catch(e){}window.PlanSync&&PlanSync.schedule()}
 loadMy();
@@ -678,6 +679,7 @@ function side(){const el=$('mvSide');$('mvMap').classList.toggle('adding',!!addi
  if(sel){const d=DATA.find(x=>x.id===sel);const c=CATS[d.c];
   el.innerHTML=`<div class="mv-det"><button type="button" class="mv-back" id="mvBack">← 목록</button>
   <div class="mv-badges"><span class="mv-badge" style="background:${c[1]};color:#fff;border-color:${c[1]}">${c[2]} ${c[0]}</span>${d.my?'<span class="mv-badge">내가 등록</span>':''}</div>
+  ${d.ph&&d.ph.length?`<div class="mv-gal">${d.ph.map((s,i)=>`<img src="${s}" alt="${esc(d.n)} 사진 ${i+1}">`).join('')}</div>`:''}
   <h2>${esc(d.n)}</h2>
   <dl class="mv-kv">${d.r?`<dt>평점</dt><dd>★ ${d.r} <span style="color:var(--mute)">(리뷰 ${d.rc.toLocaleString('ko-KR')}개)</span></dd>`:''}<dt>종류</dt><dd>${esc(d.t)}</dd>${d.p?`<dt>가격대</dt><dd>${esc(d.p)} <span style="color:var(--mute)">(1인 기준)</span></dd>`:''}${d.a?`<dt>주소</dt><dd>${esc(d.a)}</dd>`:''}</dl>
   ${d.w?`<div class="mv-note">${esc(d.w)}</div>`:''}
@@ -692,12 +694,15 @@ function posText(){const a=adding;return a.lat!=null?'📍 위치가 정해졌�
 function form(){const a=adding;$('mvSide').innerHTML=`<div class="mv-det"><button type="button" class="mv-back" id="mvFCancel">← 취소</button><h2>내 장소 등록</h2>
  <label class="mv-f">이름<input id="mvFn" type="text" maxlength="60" value="${esc(a.n)}" placeholder="예: 숙소 근처 라멘집"></label>
  <label class="mv-f">분류<select id="mvFc">${['s','f','t'].map(c=>`<option value="${c}"${a.c===c?' selected':''}>${CATS[c][0]}</option>`).join('')}</select></label>
+ <div class="mv-f"><label for="mvFp">사진 (선택, 최대 3장)</label><input id="mvFp" type="file" accept="image/*" multiple><div class="mv-ph" id="mvFph">${phHtml(a.ph)}</div></div>
  <label class="mv-f">메모 (선택)<input id="mvFw" type="text" maxlength="200" value="${esc(a.w)}" placeholder="예: 영업시간, 먹고 싶은 메뉴"></label>
  <div class="mv-note" id="mvFpos">${esc(posText())}</div>
  <label class="mv-f">구글지도 주소 붙여넣기 (선택)<input id="mvFu" type="url" value="${esc(a.u)}" placeholder="https://www.google.com/maps/place/..."></label>
  <p class="mv-hint">구글지도에서 장소를 열고 주소창의 전체 주소를 복사해 붙여넣으면 이름과 위치가 자동으로 채워져요. maps.app.goo.gl 짧은 링크는 위치를 읽을 수 없어요.</p>
  <p class="mv-addmsg" id="mvFmsg" aria-live="polite">${esc(a.msg)}</p>
  <button type="button" class="mv-addbtn" id="mvFsave">저장</button></div>`}
+function phHtml(p){return(p||[]).map((s,i)=>`<span class="mv-pht"><img src="${s}" alt="올린 사진 ${i+1}"><button type="button" data-rm="${i}" aria-label="사진 ${i+1} 지우기">×</button></span>`).join('')}
+function shrink(file){return new Promise(ok=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const m=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*m));c.height=Math.max(1,Math.round(im.height*m));c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}catch(e){ok(null)}URL.revokeObjectURL(u)};im.onerror=()=>{URL.revokeObjectURL(u);ok(null)};im.src=u})}
 function setPos(la,ln){adding.lat=la;adding.lng=ln;const e=$('mvFpos');if(e)e.textContent=posText();pins()}
 window.__setPos=setPos;
 function select(id,center){if(id)adding=null;sel=id;if(id){const d=DATA.find(x=>x.id===id);const nv=bestView(d);if(nv!==view||center){view=nv;views()}}
@@ -714,19 +719,22 @@ function init(){views();refresh();apply();
    if(!n){a.msg='이름을 적어 주세요.';m.textContent=a.msg;return}
    if(a.lat==null){a.msg='위치를 정해 주세요. 지도를 누르거나 구글지도 주소를 붙여넣으면 돼요.';m.textContent=a.msg;return}
    const u=URL_OK.test(a.u.trim())?a.u.trim().slice(0,600):'';
-   const d={id:'U'+Date.now().toString(36),n,c:a.c,lat:a.lat,lng:a.lng,r:0,rc:0,a:'',t:CATS[a.c][0],p:'',s:'fav',w:a.w.trim(),u,my:1};
+   const d={id:'U'+Date.now().toString(36),n,c:a.c,lat:a.lat,lng:a.lng,r:0,rc:0,a:'',t:CATS[a.c][0],p:'',s:'fav',w:a.w.trim(),u,ph:a.ph.slice(0,3),my:1};
    DATA.push(d);saveMy();adding=null;cat='all';q='';$('mvQ').value='';select(d.id,true);refresh();select(d.id,true);return}
   if(e.target.closest('#mvDel')){const b=e.target.closest('#mvDel');if(!delArm){delArm=true;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(delArm){delArm=false;if(b.isConnected)b.textContent='내 장소 삭제'}},3000);return}
    const i=DATA.findIndex(x=>x.id===sel);if(i>=0)DATA.splice(i,1);saveMy();sel=null;delArm=false;refresh();return}
   if(e.target.closest('#mvBack')){sel=null;pins();side();return}const b=e.target.closest('.mv-item');if(b)select(b.dataset.id,true)});
  $('mvStage').addEventListener('click',e=>{const b=e.target.closest('.mv-pin');if(moved)return;if(b&&!b.classList.contains('tmp')){select(b.dataset.id,false);return}
   if(adding){const r=$('mvStage').getBoundingClientRect(),v=VIEWS[view],n=256*2**v.z,[cx,cy]=mer(v.z,v.lat,v.lng),X=cx-W/2+(e.clientX-r.left)/r.width*W,Y=cy-H/2+(e.clientY-r.top)/r.height*H;setPos(Math.atan(Math.sinh(Math.PI*(1-2*Y/n)))*180/Math.PI,X/n*360-180)}});
- $('mvNew').addEventListener('click',()=>{adding={n:'',c:'f',w:'',u:'',lat:null,lng:null,msg:''};sel=null;pins();side();if(window.innerWidth<=860)$('mvSide').scrollIntoView({behavior:'smooth',block:'nearest'})});
+ $('mvNew').addEventListener('click',()=>{adding={n:'',c:'f',w:'',u:'',lat:null,lng:null,msg:'',ph:[]};sel=null;pins();side();if(window.innerWidth<=860)$('mvSide').scrollIntoView({behavior:'smooth',block:'nearest'})});
  $('mvSide').addEventListener('input',e=>{if(!adding)return;const t=e.target;
   if(t.id==='mvFn')adding.n=t.value;else if(t.id==='mvFw')adding.w=t.value;
   else if(t.id==='mvFu'){adding.u=t.value;const r=parseMaps(t.value);if(r.n&&!adding.n){adding.n=r.n;$('mvFn').value=r.n}
    if(r.lat!=null){setPos(r.lat,r.lng);if(window.GMAP&&GMAP.ready&&GMAP.map)GMAP.map.panTo({lat:r.lat,lng:r.lng});else{const nv=bestView(r);if(nv!==view){view=nv;k=1;tx=ty=0;views();apply();pins()}}}}});
- $('mvSide').addEventListener('change',e=>{if(adding&&e.target.id==='mvFc')adding.c=e.target.value});
+ $('mvSide').addEventListener('change',async e=>{if(!adding)return;if(e.target.id==='mvFc')adding.c=e.target.value;
+  if(e.target.id==='mvFp'){const fs=[...e.target.files].filter(f=>/^image\//.test(f.type)),a=adding;e.target.value='';for(const f of fs){if(a.ph.length>=3){a.msg='사진은 최대 3장까지예요.';break}const s=await shrink(f);if(s&&s.length<60000)a.ph.push(s);else a.msg='사진을 읽지 못했어요. 다른 사진으로 해 보세요.'}
+   if(adding===a){const h=$('mvFph');if(h)h.innerHTML=phHtml(a.ph);const m=$('mvFmsg');if(m)m.textContent=a.msg;a.msg=''}}});
+ $('mvSide').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b&&adding){adding.ph.splice(+b.dataset.rm,1);$('mvFph').innerHTML=phHtml(adding.ph)}});
  const zoom=(f,cx,cy)=>{const box=$('mvMap').getBoundingClientRect(),nk=Math.min(5,Math.max(1,k*f));cx=cx??box.width/2;cy=cy??box.height/2;tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;apply()};
  $('mvIn').onclick=()=>zoom(1.5);$('mvOut').onclick=()=>zoom(1/1.5);
  $('mvMap').addEventListener('wheel',e=>{e.preventDefault();const r=$('mvMap').getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -750,7 +758,7 @@ if(location.hash==='#fukuoka')setTab('map');
 
 <style>
 #mvGoogle{position:absolute;inset:0;display:none}.mv-map.adding{cursor:crosshair}.mv-pin.my{box-shadow:0 0 0 3px #111,0 1px 4px rgba(0,0,0,.45)}.mv-pin.tmp{background:#fff;color:#111;border-color:#111;width:28px;height:28px;font-size:16px}
-.mv-f{display:flex;flex-direction:column;gap:4px;font-size:14px;margin:10px 0;font-weight:600}.mv-f input,.mv-f select{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit;font-weight:400}.mv-map.gm #mvGoogle{display:block}.mv-map.gm .mv-stage,.mv-map.gm .mv-views,.mv-map.gm .mv-ctrl,.mv-map.gm .mv-attr{display:none}
+.mv-ph{display:flex;gap:8px;flex-wrap:wrap}.mv-pht{position:relative;width:84px;height:84px}.mv-pht img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2px solid var(--line)}.mv-pht button{position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;border:2px solid #111;background:#fff;font-weight:800;cursor:pointer;line-height:1}.mv-gal{display:flex;gap:8px;overflow-x:auto;margin:6px 0 10px}.mv-gal img{height:160px;border-radius:12px;flex:none;max-width:100%}.mv-f{display:flex;flex-direction:column;gap:4px;font-size:14px;margin:10px 0;font-weight:600}.mv-f input,.mv-f select{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit;font-weight:400}.mv-map.gm #mvGoogle{display:block}.mv-map.gm .mv-stage,.mv-map.gm .mv-views,.mv-map.gm .mv-ctrl,.mv-map.gm .mv-attr{display:none}
 #planView{padding:18px 0 48px}
 .pl-days{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .pl-day,.pl-btn,.pl-act button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
@@ -792,6 +800,26 @@ if(location.hash==='#fukuoka')setTab('map');
 .mv-addmsg{font-size:13.5px;margin:8px 0 0}
 .mv-addmsg button{min-height:40px;padding:0 12px;margin-left:6px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 #plDir[hidden]{display:none}
+#foodView{padding:18px 0 48px}
+.fd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:12px}
+.fd-card{border:2px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.fd-photo{position:relative;aspect-ratio:4/3;background:var(--shelf)}
+.fd-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fd-tag{position:absolute;left:8px;top:8px;background:#111;color:#fff;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.fd-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.fd-body b{font-size:17px;line-height:1.3}
+.fd-sub{font-size:13px;color:var(--mute)}
+.fd-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--shelf)}
+.fd-bar i{display:block;height:100%}
+.fd-pos{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.fd-kw{display:flex;flex-wrap:wrap;gap:6px}
+.fd-kw span{font-size:12.5px;background:var(--shelf);border-radius:999px;padding:3px 9px}
+.fd-sum{font-size:14px;line-height:1.5}
+.fd-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.fd-act a{text-decoration:none;display:inline-flex;align-items:center}
+.fd-cnt{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.fd-ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.fd-ctl select,.fd-ctl input{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 10px}
 #wishView{padding:18px 0 48px}
 .wish-btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .wish-btn[aria-pressed=true]{background:var(--r);color:#fff;border-color:var(--r)}
@@ -818,6 +846,17 @@ if(location.hash==='#fukuoka')setTab('map');
 .pl-route em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
 @media(max-width:520px){.tab{padding:0 12px;font-size:16px;white-space:nowrap}.pl-row{grid-template-columns:56px minmax(0,1fr)}}
 </style>
+<section id="foodView" hidden>
+  <div class="wrap">
+    <div class="mv-row" id="fdChips" role="group" aria-label="음식 종류"></div>
+    <div class="fd-ctl">
+      <input type="search" id="fdQ" placeholder="가게 이름·메뉴 검색" aria-label="검색">
+      <select id="fdSort" aria-label="정렬"><option value="rec">추천순 (평점+리뷰 수)</option><option value="rate">평점 높은 순</option><option value="rc">리뷰 많은 순</option><option value="pos">긍정 비율 높은 순</option></select>
+    </div>
+    <p class="fd-cnt" id="fdCnt"></p>
+    <div class="fd-grid" id="fdList"></div>
+  </div>
+</section>
 <section id="wishView" hidden>
   <div class="wrap">
     <div class="mv-row" id="wsChips" role="group" aria-label="분류"></div>
@@ -1098,6 +1137,39 @@ $('plTable').addEventListener('focusout',()=>setTimeout(()=>{if(sNeed&&!typing()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 setInterval(poll,12000);poll();
 if(!location.hash||location.hash==='#plan')setTab('plan');
+}
+</script>
+<script>
+{
+const FD={"T":{"ram":"라멘","mot":"모츠나베","meat":"고기·함바그","sea":"스시·해산물·장어","udon":"우동","fry":"튀김·간식","izk":"이자카야·로바타","jp":"일식·정식","cafe":"카페·디저트·빵"},"F":{"L1":{"g":"jp","st":[455,84,39,17,23],"k":["친절","와규","레몬","고등어"],"n":"튀김 요리 가게. 직원 친절 언급이 가장 많고, 레몬·와규·고등어 튀김이 자주 거론돼요.","pos":87},"L2":{"g":"meat","st":[539,291,84,26,50],"k":["내장","반찬","스튜","오마카세"],"n":"JR하카타시티 안 야키니쿠. 내장(호르몬)과 반찬류 언급이 많고, 한낮에 가기 편하다는 평이 있어요.","pos":84},"L5":{"g":"meat","st":[547,296,123,37,40],"k":["육즙","파이","밥","식권 자판기"],"n":"햄버그 정식. 육즙이 좋다는 평이 많고, 식권 자판기로 주문하는 방식이 자주 언급돼요.","pos":81},"L6":{"g":"cafe","st":[579,281,93,22,33],"k":["모나카","호수 뷰","유부초밥","야메차"],"n":"오호리공원 호수 전망 카페. 모나카·유부초밥·야메차 녹차 메뉴가 인기예요.","pos":85},"L7":{"g":"jp","st":[6756,296,77,32,92],"k":["명란","먹물","떡","누룽지"],"n":"몬자야키(철판 반죽 요리). 명란 몬자 언급이 압도적이고 5점 비율이 매우 높아요.","pos":97},"L9":{"g":"cafe","st":[376,108,16,8,18],"k":["규카츠 샌드","모닝 세트","요거트","아보카도"],"n":"샌드위치·아침 식사. 규카츠 샌드와 모닝 세트 언급이 많아요.","pos":92},"L10":{"g":"jp","st":[475,98,36,18,25],"k":["고등어","오차즈케","흙냄비밥","명란"],"n":"고등어 구이 정식. 오차즈케와 흙냄비밥, 반찬 구성이 호평이에요.","pos":88},"L11":{"g":"izk","st":[366,106,57,34,38],"k":["오차즈케","뱀장어","은연어","숯불구이"],"n":"숯불 로바타야키. 오차즈케와 구이 메뉴 언급이 많아요.","pos":79},"L12":{"g":"jp","st":[221,130,44,16,16],"k":["두부튀김","콩물","두유","비지"],"n":"두부 요리. 두부튀김과 콩물 언급이 많고 평가가 조금 갈리는 편이에요.","pos":82},"L13":{"g":"udon","st":[320,177,45,3,10],"k":["우엉튀김","티켓 자판기","메밀"],"n":"우동. 우엉튀김 토핑이 가장 많이 언급되고 저렴하게 한 끼 하기 좋다는 평이에요.","pos":90},"L14":{"g":"sea","st":[693,235,125,43,98],"k":["참치","김말이","장어","계란찜"],"n":"스시·이자카야. 참치와 김말이(마키) 언급이 많지만 낮은 별점도 어느 정도 있어 호불호가 약간 있어요.","pos":78},"L15":{"g":"sea","st":[915,256,78,20,26],"k":["장어덮밥","돈카츠","계란말이"],"n":"히츠마부시(장어덮밥). 만족도 언급이 많고 5점 비율이 높아요.","pos":90},"L16":{"g":"meat","st":[615,55,17,6,15],"k":["레몬 탄","갈비살","푸딩"],"n":"야키니쿠. 5점 비율이 매우 높고, 레몬 탄(혀)과 갈비살이 자주 나와요.","pos":95},"L18":{"g":"sea","st":[542,173,49,17,27],"k":["가이센돈","신선한 회","야나기바시 시장","푸딩"],"n":"야나기바시 시장 근처 해산물 덮밥. 신선도 언급이 많고 서비스 푸딩이 화제예요.","pos":88},"L19":{"g":"cafe","st":[308,134,44,13,20],"k":["치즈케이크","화이트 초콜릿","좌석"],"n":"치즈케이크 전문 카페. 치즈케이크 언급이 압도적이에요.","pos":85},"L20":{"g":"cafe","st":[370,147,48,13,43],"k":["푸딩","사이펀 커피","전통 끽다점"],"n":"1966년부터의 사이펀 커피 가게. 푸딩과 클래식한 분위기 언급이 많아요.","pos":83},"L21":{"g":"cafe","st":[578,360,192,53,86],"k":["팬케이크","버터","메이플 시럽","모닝"],"n":"팬케이크 카페. 팬케이크 언급이 매우 많고, 평가가 조금 갈려요.","pos":74},"L22":{"g":"cafe","st":[961,481,210,54,64],"k":["고구마 빵","명란 빵","애플파이","대기"],"n":"베이커리. 고구마 빵이 대표 메뉴이고 줄과 계산 방식(저울) 언급이 있어요.","pos":81},"L23":{"g":"mot","st":[19123,2197,571,235,529],"k":["부추","곱창","하카타 방언","푹신한"],"n":"모츠나베 본점. 리뷰 2만 건 이상에 5점 비율이 압도적이고, 부추 산더미 토핑이 상징이에요.","pos":94},"L24":{"g":"sea","st":[2632,156,61,19,20],"k":["친절","덮밥","오차즈케","신선"],"n":"참치 덮밥. 5점 비율이 높고 직원 친절·오차즈케 마무리 언급이 많아요.","pos":97},"L25":{"g":"sea","st":[2442,680,321,124,172],"k":["명란","가이센돈","덮밥","장어"],"n":"해산물 정식·덮밥. 명란과 가이센돈 언급이 많고, 3점 이하도 조금 있어요.","pos":83},"L26":{"g":"mot","st":[1592,398,123,30,67],"k":["미소 육수","고등어 회","곱창","죽"],"n":"된장(미소) 베이스 모츠나베. 망치고등어 회(고마사바)를 곁들이는 후기가 많아요.","pos":90},"L27":{"g":"fry","st":[621,143,54,39,29],"k":["트러플","흑돼지","식권 자판기","샤토브리앙"],"n":"흑돼지 돈카츠. 트러플 소스 언급이 많고 식권 자판기로 주문해요.","pos":86},"L28":{"g":"jp","st":[2575,1884,1071,355,345],"k":["츠케멘","덮밥","푸딩","카라멜"],"n":"명란 요리 전문. 별점 분포가 넓어 호불호가 갈려요. 츠케멘과 덮밥이 많이 나와요.","pos":72},"L29":{"g":"meat","st":[716,273,106,30,39],"k":["한우","채끝","반찬","순두부찌개"],"n":"야키니쿠. 고기 품질과 반찬, 순두부찌개 언급이 있어요.","pos":85},"L30":{"g":"ram","st":[1382,1083,516,157,179],"k":["하카타 라멘","거품(크림) 육수","돼지국밥","관광객"],"n":"오래된 하카타 라멘. 호불호가 있고, 돼지국밥 같은 진한 육수 스타일이라는 평이에요.","pos":74},"L31":{"g":"udon","st":[1694,803,263,63,71],"k":["하카타 우동","칼국수 식감","하카타역","미슐랭"],"n":"하카타 우동. 부드러운 면(칼국수 같은 식감) 언급이 많아요.","pos":86},"L32":{"g":"jp","st":[735,587,179,56,42],"k":["미즈타키","믹스 라이스","가라아게","폰즈"],"n":"닭 전골(미즈타키). 미즈타키 언급이 압도적이에요.","pos":83},"L33":{"g":"ram","st":[1052,692,266,71,64],"k":["돈코츠","만두","숙주","명란"],"n":"잇푸도 본점. 라멘에 만두·숙주·명란 곁들임 언급이 있어요.","pos":81},"L34":{"g":"meat","st":[381,123,34,11,43],"k":["샤토브리앙","샌드위치","푸딩","오마카세"],"n":"고급 야키니쿠. 샤토브리앙과 코스 구성 언급이 많고 코스 구성 언급이 많아요.","pos":85},"L35":{"g":"sea","st":[436,385,80,44,57],"k":["푸딩","돌솥밥","편백 찜","계란말이"],"n":"장어 요리. 돌솥밥과 편백 찜 언급이 많고, 4점 비율이 높은 편이에요.","pos":82},"L36":{"g":"meat","st":[14951,993,136,31,65],"k":["명란","지하","직화","와라비떡"],"n":"규카츠. 리뷰 1.5만 건에 5점 비율이 매우 높고, 직화로 직접 구워 먹는 방식이 특징이에요.","pos":99},"L37":{"g":"ram","st":[4221,2486,935,242,245],"k":["만두","구운 라면","볶음밥","짬뽕"],"n":"신신라멘. 만두·볶음밥 등 사이드 언급이 많아요.","pos":83},"L40":{"g":"mot","st":[2118,829,227,72,97],"k":["미소 육수","곱창","말고기 회","명란"],"n":"미소 베이스 모츠나베. 말고기 회(바사시) 메뉴 언급이 있어요.","pos":88},"L41":{"g":"cafe","st":[262,97,40,18,11],"k":["명란 빵","프렌치토스트","라떼","소금빵"],"n":"베이커리 카페. 명란 빵과 프렌치토스트 언급이 많아요.","pos":84},"L44":{"g":"meat","st":[283,214,80,21,13],"k":["육즙","미소시루","고추기름","데미글라스"],"n":"함바그. 육즙과 소스(데미글라스·고추기름) 선택지 언급이 있어요.","pos":81},"L46":{"g":"meat","st":[1954,879,352,112,125],"k":["직화","밥","된장국","지하"],"n":"직접 구워 먹는 함바그. 줄 서는 후기가 많고 평가가 조금 갈려요.","pos":83},"L58":{"g":"ram","st":[1947,963,345,112,111],"k":["육수","대기","멸치 육수","키오스크"],"n":"멸치(니보시) 육수 라멘. 줄과 키오스크 주문 언급이 있어요.","pos":84},"L59":{"g":"cafe","st":[526,172,57,18,38],"k":["고구마 간식","선물","유통기한"],"n":"고구마 디저트 가게. 선물용으로 사는 후기가 많아요.","pos":86},"L60":{"g":"cafe","st":[565,358,170,46,65],"k":["팬케이크","수플레","라떼아트","과일"],"n":"팬케이크·수플레 카페. 평가가 조금 갈려요.","pos":77},"L61":{"g":"udon","st":[1627,790,287,60,50],"k":["하카타 우동","튀김 우동","타모리","칼국수 식감"],"n":"하카타 우동. 튀김 우동과 면 식감 언급이 많아요.","pos":86},"L64":{"g":"fry","st":[289,170,106,29,36],"k":["문어","명란","포장"],"n":"다코야키. 문어와 명란 토핑 언급이 많고 별점 분포가 넓은 편이에요.","pos":73},"L66":{"g":"izk","st":[977,317,95,49,145],"k":["로바타야키","이로리","홍감펭","왕새우"],"n":"화로 앞 로바타야키. 분위기·해산물 구이 언급이 많고, 호불호가 약간 있어요.","pos":82},"L68":{"g":"mot","st":[2775,444,111,31,53],"k":["미소 육수","바사시","식초","잿방어"],"n":"미소 베이스 모츠나베. 5점 비율이 높고 바사시(말고기 회)·잿방어 사이드가 화제예요.","pos":94},"L70":{"g":"cafe","st":[429,136,79,29,25],"k":["멜론","귤","키위","샤인머스캣"],"n":"신선 과일 샌드·과일 가게. 과일 종류 언급이 많아요.","pos":81},"L71":{"g":"cafe","st":[187,80,34,12,3],"k":["말차","찰떡","호지차","모찌 아이스크림"],"n":"젤라토·모찌 아이스크림. 낮은 별점이 거의 없고 말차 언급이 많아요.","pos":84},"L73":{"g":"ram","st":[3191,2370,1102,390,344],"k":["돈코츠 거품","카푸치노","돼지국밥"],"n":"하카타 잇소우. 거품 많은 진한 육수가 특징이고 호불호가 있어요.","pos":75},"L74":{"g":"jp","st":[13210,700,113,59,64],"k":["오차즈케","연어알","주먹밥","된장국"],"n":"오니기리·오차즈케. 5점 비율이 매우 높고 오차즈케 언급이 1천 건 이상이에요.","pos":98},"L77":{"g":"sea","st":[2706,1497,668,213,240],"k":["줄 서기","고로케","회","고등어"],"n":"스시·회. 줄이 길다는 후기가 많고 평가가 조금 갈려요.","pos":79},"c1":{"g":"cafe","st":[25,12,3,3,4],"k":["딸기","선물 박스","단맛"],"n":"버터샌드 과자. 리뷰가 적어(47건) 참고용이에요. 딸기 맛과 선물용 언급이 있어요.","pos":79},"c8":{"g":"cafe","st":[48,27,5,2,4],"k":["딸기","오미야게","행렬","공항"],"n":"딸기 과자. 리뷰가 적어(86건) 참고용이에요. 선물·행렬 언급이 있어요.","pos":87},"L17":{"g":"cafe","st":[560,103,59,30,70],"k":["시바견","귀여움","무릎","시간제한"],"n":"시바견 카페(음식 사진 대신 매장 사진). 시바견 언급이 압도적이고 시간 제한이 있어요.","pos":81},"L51":{"g":"cafe","st":[64,8,3,0,1],"k":["소프트 아이스크림","말차","라떼"],"n":"유후인 커피 노점. 리뷰가 적어(76건) 참고용이에요. 소프트 아이스크림과 말차 언급이 있어요.","pos":95},"L52":{"g":"cafe","st":[310,90,23,5,17],"k":["정원","클래식","스콘","사이펀"],"n":"유후인 클래식 커피. 정원·분위기와 스콘 언급이 많아요.","pos":90},"L53":{"g":"cafe","st":[588,219,49,12,27],"k":["킨린호수 뷰","모닝","창문","카츠샌드"],"n":"호수 근처 전통 가옥 카페. 창가 풍경과 카츠 샌드위치 언급이 많아요.","pos":90},"L54":{"g":"cafe","st":[1129,500,166,22,23],"k":["치즈 푸딩","말차","도넛","유리병"],"n":"유후인 간식. 치즈 푸딩 언급이 압도적이고 5점 비율이 높아요.","pos":89},"L55":{"g":"cafe","st":[504,460,192,61,79],"k":["롤케이크","생우유","아이스팩","카스테라"],"n":"롤케이크 전문점. 롤케이크가 압도적이고 평가가 조금 갈려요.","pos":74},"L56":{"g":"fry","st":[496,383,279,68,53],"k":["감자","게살","후추","멘치카츠"],"n":"유후인 고로케. 감자·게살 고로케 언급이 많고 평가가 조금 갈려요.","pos":69}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let fg='all',inited=false;
+const MYF={g:'my',st:null,k:[],n:'',pos:0};
+const fd=d=>FD.F[d.id]||(d.my&&d.c==='f'?Object.assign({},MYF,{n:d.w||''}):null);
+const COL=['#2e9e5b','#8bc34a','#f2c230','#f08a24','#e5262a'];
+function list(){
+ const q=$('fdQ').value.trim().toLowerCase(),s=$('fdSort').value;
+ const a=FK.DATA.filter(d=>fd(d)&&(fg==='all'||fd(d).g===fg)&&(!q||(d.n+' '+d.t+' '+fd(d).k.join(' ')+' '+fd(d).n).toLowerCase().includes(q)));
+ const sc=d=>s==='rate'?(d.r||0)*1e6+(d.rc||0):s==='rc'?(d.rc||0):s==='pos'?fd(d).pos*1e6+(d.rc||0):((d.r||0)*(d.rc||0)+4.2*30)/((d.rc||0)+30);
+ return a.sort((x,y)=>sc(y)-sc(x));
+}
+function render(){
+ const cnt={};FK.DATA.forEach(d=>{const f=fd(d);if(f)cnt[f.g]=(cnt[f.g]||0)+1});
+ const total=Object.values(cnt).reduce((a,b)=>a+b,0);
+ $('fdChips').innerHTML=[['all','전체',total]].concat(Object.keys(FD.T).filter(g=>g!=='my').concat(['my']).filter(g=>cnt[g]).map(g=>[g,FD.T[g],cnt[g]])).map(([g,l,n])=>`<button type="button" class="mv-chip" data-g="${g}" aria-pressed="${fg===g}">${esc(l)} <b>${n}</b></button>`).join('');
+ FD.T.my='내가 등록';const L=list();$('fdCnt').textContent=L.length+'곳';
+ $('fdList').innerHTML=L.length?L.map(d=>{const f=fd(d),n=f.st?f.st.reduce((a,b)=>a+b,0):0;
+  const ph=d.ph&&d.ph[0]?d.ph[0]:'img/food/'+esc(d.id)+'.jpg';
+  const bar=(f.st||[]).map((v,i)=>`<i style="width:${(100*v/n).toFixed(1)}%;background:${COL[i]}" title="${5-i}점 ${v.toLocaleString()}개"></i>`).join('');
+  const url=d.u&&/^https:\/\/www\.google\.com\/maps\//.test(d.u)?d.u:'https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lng;
+  return `<article class="fd-card"><div class="fd-photo"><img src="${ph}" alt="${esc(d.n)}" loading="lazy" onerror="this.remove()"><span class="fd-tag">${esc(FD.T[f.g])}</span></div><div class="fd-body"><b>${esc(d.n)}</b><div class="fd-sub">${d.r?'★'+d.r:''}${d.rc?' ('+d.rc.toLocaleString()+')':''}${d.p?' · '+esc(d.p):''}</div>${f.st?`<div><div class="fd-bar" role="img" aria-label="별점 분포">${bar}</div><div class="fd-pos"><span>4~5점 <b>${f.pos}%</b></span><span>${n.toLocaleString()}개 리뷰 기준</span></div></div>`:''}<div class="fd-kw">${f.k.map(k=>`<span>${esc(k)}</span>`).join('')}</div>${f.n?`<div class="fd-sum">${esc(f.n)}</div>`:''}<div class="fd-act"><button type="button" class="pl-btn" data-a="map" data-id="${esc(d.id)}">지도에서 보기</button><a class="pl-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">구글지도</a></div></div></article>`}).join(''):'<div class="wish-empty">조건에 맞는 가게가 없어요.</div>';
+}
+window.showFood=function(on){$('foodView').hidden=!on;if(on)render()};
+$('fdChips').addEventListener('click',e=>{const b=e.target.closest('.mv-chip');if(b){fg=b.dataset.g;render()}});
+$('fdQ').addEventListener('input',render);$('fdSort').addEventListener('change',render);
+$('fdList').addEventListener('click',e=>{const b=e.target.closest('[data-a=map]');if(b){setTab('map',true);FK.select(b.dataset.id)}});
+if(location.hash==='#food')setTab('food');
 }
 </script>
 </body>

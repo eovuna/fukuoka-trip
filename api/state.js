@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
         if (o.v == null) cmds.push(['HDEL', h, o.k]);
         else {
           const v = typeof o.v === 'string' ? o.v : JSON.stringify(o.v);
-          if (v.length <= 4000) cmds.push(['HSET', h, o.k, v]);
+          if (v.length <= (o.t === 'place' ? 200000 : 4000)) cmds.push(['HSET', h, o.k, v]);
         }
       }
       if (cmds.length) {
