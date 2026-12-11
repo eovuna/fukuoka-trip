@@ -75,7 +75,9 @@ button,input,select{font:inherit;color:inherit}
 .search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 12px;min-height:46px}
 .search input{border:0;background:none;flex:1;font-size:16px;outline:none;min-height:44px}
 select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 10px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;cursor:grab;-webkit-overflow-scrolling:touch}
+.chips.drag{cursor:grabbing;user-select:none}.chips.drag .chip{pointer-events:none}
+.chips::-webkit-scrollbar{height:6px}.chips::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .chip small{color:var(--mute);margin-left:4px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -112,6 +114,7 @@ select{min-height:46px;border-radius:12px;border:2px solid var(--line);backgroun
 .cnt{background:var(--y);color:#1b1a17;font:400 12px "Black Han Sans";padding:2px 7px;border-radius:7px;border:2px solid #1b1a17;white-space:nowrap}
 .pk{font:800 12px "Gothic A1",sans-serif;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
 .pk.rei{background:#e0457b}.pk.ny{background:#2f6fd0}
+.cnt.lens{background:#2f6fd0;color:#fff;border-color:#2f6fd0;font:800 12px "Gothic A1",sans-serif}
 .cnt.one{background:var(--card);color:var(--mute);border-color:var(--line);font:600 12px "Gothic A1"}
 .add{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid #1b1a17;background:#fff;color:#1b1a17;font-size:22px;cursor:pointer;line-height:1}
 .add[aria-pressed=true]{background:var(--r);color:#fff;border-color:var(--r)}
@@ -182,7 +185,7 @@ const D=[
 ['케아나 쌀 마스크·모공 베이스·스크럽워시','스킨케어·바디',10,'모공, 보습, 블랙헤드 (쌀 마스크만 2회)',null,'pouch','#f1ede2','돈키호테·드럭',''],
 ['우루리스 헤어오일·헤어밀크','헤어',11,'부스스한 머리 정리, 물광, 향 (아쿠아·키라메키)',null,'bottle','#b8a2e2','돈키호테·로프트',''],
 ['아누아 아젤라익 마스크팩·세럼 15%','스킨케어·바디',11,'지성·여드름 피부. 일본 전용 라인이래요',null,'sachet','#f6c5c6','돈키호테',''],
-['란도린 섬유유연제·패브릭 미스트','생활용품',9,'클래식 플로럴 향, 옷 냄새 탈취',378,'bottle','#2d2d2d','돈키호테',''],
+['란도린 섬유유연제·패브릭 미스트','청소템',9,'클래식 플로럴 향, 옷 냄새 탈취',378,'bottle','#2d2d2d','돈키호테',''],
 ['비오레 UV 선크림','스킨케어·바디',6,'가격 비교 글에 자주 나온 선크림',968,'tube','#3a8dd0','돈키 968 → OS·잇신 723~767',''],
 ['샤론파스','의약품·건강',5,'근육통 파스',1292,'box','#2e9d55','OS·잇신드럭이 저렴','1곳은 "성분이 구식"이라 비추'],
 ['스탠다드프로덕트 보냉백','잡화·패션',3,'편의점 디저트 들고 귀국할 때',300,'bag','#9aaab0','스탠다드·쓰리코인즈',''],
@@ -269,8 +272,8 @@ const D=[
 ['앤허니 모이스트 리페어 샴푸','헤어',3,'풍성한 거품, 달달한 향',null,'bottle','#f4c4b0','돈키·올리브영',''],
 ['땡큐마트 미니 고데기','헤어',1,'110V라 일본에서 바로 사용, 약 3,700원',null,'tool','#f7b2c4','땡큐마트','무선 제품은 기내 반입이 안 될 수 있음'],
 ['우타마로 / 어택제로 / 레노아','생활용품',5,'재구매 세탁용품',null,'bottle','#5cb85c','돈키호테·드럭',''],
-['라봉 섬유유연제 샤이니문','생활용품',3,'고급스러운 플로럴 머스크 향',null,'bottle','#e8d7b8','돈키호테',''],
-['사라사티 란제리 세제','생활용품',3,'속옷 전용 세제',328,'bottle','#f3c7de','돈키호테',''],
+['라봉 섬유유연제 샤이니문','청소템',3,'고급스러운 플로럴 머스크 향',null,'bottle','#e8d7b8','돈키호테',''],
+['사라사티 란제리 세제','청소템',3,'속옷 전용 세제',328,'bottle','#f3c7de','돈키호테',''],
 ['고바야시 데코라루','생활용품',2,'방향·탈취',null,'box','#a4d65e','돈키호테',''],
 ['카오 스타일케어 옷의 미스트','생활용품',1,'다리미 없이 옷 주름 펴기',null,'bottle','#e7f1fb','돈키호테','실크·레이온·가죽은 사용 불가'],
 ['오라투 복숭아 미백치약','생활용품',5,'치아 착색·구취',null,'tube','#ffb6a3','돈키호테',''],
@@ -390,7 +393,7 @@ const D=[
 ['노도누루 스프레이','의약품·건강',2,'목 아플 때 뿌리는 스프레이',null,'bottle','#1976d2','드럭스토어',''],
 ['파브론 감기약','의약품·건강',2,'종합감기약',null,'box','#1e88e5','드럭스토어',''],
 ['로토 C큐브','안약',2,'렌즈 낀 채 가능',null,'drop','#90caf9','드럭스토어',''],
-['쿠쿳토 주방세제','생활용품',2,'카오 주방세제',null,'bottle','#ffeb3b','돈키호테',''],
+['쿠쿳토 주방세제','청소템',2,'카오 주방세제',null,'bottle','#ffeb3b','돈키호테',''],
 ['바브 입욕제','의약품·건강',2,'탄산 입욕제',null,'can','#1565c0','드럭스토어',''],
 ['BARTH 입욕제','의약품·건강',2,'중성 중탄산 입욕제',null,'box','#b0bec5','드럭스토어',''],
 ['바쿠한토 입욕제','의약품·건강',2,'',null,'box','#26a69a','드럭스토어',''],
@@ -656,6 +659,7 @@ function art(s,c){
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const yen=v=>'¥'+v.toLocaleString('ja-JP');
 const NOPHOTO=['p242'];
+const LENS=new Set(['로토 메메 모이스처 티어 세럼', '로토 드라이에이드 콘택트', '로토 C큐브', '히아레인S', '뉴 마이티어 CL']);
 const photo=i=>NOPHOTO.includes(i.id)?art(i.s,i.col):`<img src="img/${i.id}.jpg" alt="${esc(i.n)}" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__art('${i.id}')))">`;
 window.__art=id=>{const it=ALL.find(x=>x.id===id);return it?art(it.s,it.col):''};
 
@@ -692,6 +696,11 @@ function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish'||t==='food'|
  chips();podium();render();}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.t,true)});
 window.addEventListener('hashchange',()=>setTab(({'#conbini':'cv','#fukuoka':'map','#shopping':'shop','#wish':'wish','#memo':'memo','#food':'food'})[location.hash]||'plan'));
+$chips.addEventListener('wheel',e=>{if($chips.scrollWidth<=$chips.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();$chips.scrollLeft+=e.deltaY},{passive:false});
+{let d=null,mv=false;$chips.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,l:$chips.scrollLeft};mv=false});
+window.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!mv&&Math.abs(dx)>5){mv=true;$chips.classList.add('drag')}if(mv)$chips.scrollLeft=d.l-dx});
+window.addEventListener('pointerup',()=>{if(!d)return;d=null;if(mv)setTimeout(()=>{$chips.classList.remove('drag');mv=false},0)});
+$chips.addEventListener('click',e=>{if(mv){e.preventDefault();e.stopImmediatePropagation()}},true)}
 $chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;$chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 
 function render(){
@@ -700,7 +709,7 @@ function render(){
   const s=$sort.value;
   r.sort((a,b)=>s==='price'?((a.p??1e9)-(b.p??1e9)||b.k-a.k):s==='name'?a.n.localeCompare(b.n,'ko'):(b.k-a.k||(b.b||0)-(a.b||0)||(b.r+b.y)-(a.r+a.y)||a.n.localeCompare(b.n,'ko')));
   document.getElementById('count').textContent=`${r.length}개 ${tab==='cv'?'메뉴':'제품'}`;
-  $grid.innerHTML=r.length?r.map(i=>`<article class="card"><div class="pic">${photo(i)}<span class="tags">${i.k>0?`<span class="cnt${i.k>1?'':' one'}">${i.k>1?`인스타 ${i.k}회`:'인스타 1회'}</span>`:''}${i.b>0?`<span class="cnt one">블로그·기사 ${i.b}곳</span>`:''}${i.r?'<span class="pk rei" title="유튜브 따라해볼레이 EP.81">레이픽</span>':''}${i.y?'<span class="pk ny" title="유튜브 IMOS 전소미 · 나연 캐리어">나연픽</span>':''}</span></div><div class="body">${i.cv?`<span><span class="st ${stc(i.c)}">${esc(i.c)}</span></span>`:`<span class="cat">${esc(i.c)}</span>`}<h3>${esc(i.n)}</h3><p class="use">${esc(i.u)}</p>${i.x?`<p class="warn">${esc(i.x)}</p>`:''}<div class="foot"><span class="price">${i.p?'약 '+yen(i.p):'가격 정보 없음'}</span><span class="where">${esc(i.w)}</span></div></div></article>`).join(''):'<p class="empty">조건에 맞는 제품이 없어요. 검색어나 분류를 바꿔 보세요.</p>';
+  $grid.innerHTML=r.length?r.map(i=>`<article class="card"><div class="pic">${photo(i)}<span class="tags">${i.k>0?`<span class="cnt${i.k>1?'':' one'}">${i.k>1?`인스타 ${i.k}회`:'인스타 1회'}</span>`:''}${LENS.has(i.n)?'<span class="cnt lens" title="소프트·하드 콘택트렌즈를 낀 채 쓸 수 있어요">렌즈</span>':''}${i.b>0?`<span class="cnt one">블로그·기사 ${i.b}곳</span>`:''}${i.r?'<span class="pk rei" title="유튜브 따라해볼레이 EP.81">레이픽</span>':''}${i.y?'<span class="pk ny" title="유튜브 IMOS 전소미 · 나연 캐리어">나연픽</span>':''}</span></div><div class="body">${i.cv?`<span><span class="st ${stc(i.c)}">${esc(i.c)}</span></span>`:`<span class="cat">${esc(i.c)}</span>`}<h3>${esc(i.n)}</h3><p class="use">${esc(i.u)}</p>${i.x?`<p class="warn">${esc(i.x)}</p>`:''}<div class="foot"><span class="price">${i.p?'약 '+yen(i.p):'가격 정보 없음'}</span><span class="where">${esc(i.w)}</span></div></div></article>`).join(''):'<p class="empty">조건에 맞는 제품이 없어요. 검색어나 분류를 바꿔 보세요.</p>';
 }
 $q.addEventListener('input',render);$sort.addEventListener('change',render);$multi.addEventListener('change',render);
 setTab(location.hash==='#conbini'?'cv':'shop');
