@@ -627,6 +627,7 @@ setTab(location.hash==='#conbini'?'cv':'shop');
       <div class="mv-row">
         <label class="search" style="flex:1 1 220px"><span aria-hidden="true">🔎</span><input id="mvQ" type="search" placeholder="장소·메뉴·브랜드로 검색 (예: 모츠나베, 파르코)" aria-label="장소 검색"></label>
         <button type="button" class="pl-btn" id="mvNew">＋ 내 장소 등록</button>
+        <span class="pl-clip sync-s"></span>
       </div>
     </div>
     <div class="mv-grid">
@@ -650,8 +651,11 @@ const W=1048,H=665;
 const VIEWS={core:{img:'img/map_core.jpg',z:15,lat:33.5885,lng:130.4075,l:'시내 중심'},city:{img:'img/map_city.jpg',z:13,lat:33.585,lng:130.40,l:'후쿠오카 전체'},far:{img:'img/map_far.jpg',z:11,lat:33.30,lng:131.40,l:'근교(유후인·벳푸)'}};
 const CATS={s:['쇼핑','#e5262a','🛍'],f:['맛집·카페','#f08a00','🍴'],t:['관광지','#1f8a4c','📍'],h:['숙소','#2b4dd6','🏨']};
 const MYKEY='fkmy1';let adding=null,delArm=false;
-function loadMy(){try{const a=JSON.parse(localStorage.getItem(MYKEY)||'[]');if(Array.isArray(a))a.forEach(d=>{if(d&&d.id&&isFinite(d.lat)&&isFinite(d.lng)&&CATS[d.c]&&d.c!=='h'&&d.my)DATA.push(d)})}catch(e){}}
-function saveMy(){try{localStorage.setItem(MYKEY,JSON.stringify(DATA.filter(d=>d.my)))}catch(e){}}
+const URL_OK=/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)/;
+function cleanMy(d){if(!d||typeof d.id!=='string'||d.id.length>40||d.id==='HOTEL'||typeof d.n!=='string'||!d.n.trim()||d.n.length>60||typeof d.lat!=='number'||typeof d.lng!=='number'||!isFinite(d.lat)||!isFinite(d.lng)||!CATS[d.c]||d.c==='h')return null;
+ const u=String(d.u||'');return{id:d.id,n:d.n,c:d.c,lat:d.lat,lng:d.lng,r:0,rc:0,a:'',t:CATS[d.c][0],p:'',s:'fav',w:String(d.w||'').slice(0,200),u:URL_OK.test(u)?u.slice(0,600):'',my:1}}
+function loadMy(){try{const a=JSON.parse(localStorage.getItem(MYKEY)||'[]');if(Array.isArray(a))a.forEach(x=>{const d=cleanMy(x);if(d)DATA.push(d)})}catch(e){}}
+function saveMy(){try{localStorage.setItem(MYKEY,JSON.stringify(DATA.filter(d=>d.my)))}catch(e){}window.PlanSync&&PlanSync.schedule()}
 loadMy();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -708,7 +712,7 @@ function init(){views();refresh();apply();
   if(e.target.closest('#mvFsave')){const a=adding,n=a.n.trim(),m=$('mvFmsg');
    if(!n){a.msg='이름을 적어 주세요.';m.textContent=a.msg;return}
    if(a.lat==null){a.msg='위치를 정해 주세요. 지도를 누르거나 구글지도 주소를 붙여넣으면 돼요.';m.textContent=a.msg;return}
-   const u=/^https:\/\/(www\.google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)/.test(a.u.trim())?a.u.trim().slice(0,600):'';
+   const u=URL_OK.test(a.u.trim())?a.u.trim().slice(0,600):'';
    const d={id:'U'+Date.now().toString(36),n,c:a.c,lat:a.lat,lng:a.lng,r:0,rc:0,a:'',t:CATS[a.c][0],p:'',s:'fav',w:a.w.trim(),u,my:1};
    DATA.push(d);saveMy();adding=null;cat='all';q='';$('mvQ').value='';select(d.id,true);refresh();select(d.id,true);return}
   if(e.target.closest('#mvDel')){const b=e.target.closest('#mvDel');if(!delArm){delArm=true;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(delArm){delArm=false;if(b.isConnected)b.textContent='내 장소 삭제'}},3000);return}
@@ -738,7 +742,7 @@ window.GMAP={ready:false,loading:false,map:null,mk:[],
  draw(list,sel,tmp){this.mk.forEach(m=>m.setMap(null));this.mk=list.map(d=>{const c=CATS[d.c],on=d.id===sel;const m=new google.maps.Marker({position:{lat:d.lat,lng:d.lng},map:this.map,title:d.n,label:{text:c[2],fontSize:'12px'},icon:{path:google.maps.SymbolPath.CIRCLE,scale:on?15:12,fillColor:c[1],fillOpacity:1,strokeColor:on||d.my?'#111':'#fff',strokeWeight:on?3:2},zIndex:on?999:1});m.addListener('click',()=>FK.pick(d.id));return m});if(tmp)this.mk.push(new google.maps.Marker({position:{lat:tmp.lat,lng:tmp.lng},map:this.map,title:'새 장소 위치',label:{text:'＋',fontSize:'14px'},icon:{path:google.maps.SymbolPath.CIRCLE,scale:13,fillColor:'#fff',fillOpacity:1,strokeColor:'#111',strokeWeight:3},zIndex:1000}))},
  focus(id){const d=DATA.find(x=>x.id===id);if(!d||!this.map)return;this.map.panTo({lat:d.lat,lng:d.lng});if(this.map.getZoom()<16)this.map.setZoom(16)}};
 window.showMap=function(on){document.getElementById('mapView').hidden=!on;if(on){GMAP.load();if(GMAP.map&&window.google)setTimeout(()=>{try{google.maps.event.trigger(GMAP.map,'resize')}catch(e){}},60);if(!inited){inited=true;init()}else{apply();if(sel)side()}apply()}};
-window.FK={mapClick:(la,ln)=>{if(adding)setPos(la,ln)},DATA,CATS,select:id=>select(id,true),pick:id=>select(id,false),refresh:()=>pins()};
+window.FK={clean:cleanMy,setMy(list){for(let i=DATA.length-1;i>=0;i--)if(DATA[i].my)DATA.splice(i,1);list.forEach(d=>DATA.push(d));if(sel&&!DATA.some(x=>x.id===sel))sel=null;try{localStorage.setItem(MYKEY,JSON.stringify(list))}catch(e){}chips();pins();if(!adding)side()},mapClick:(la,ln)=>{if(adding)setPos(la,ln)},DATA,CATS,select:id=>select(id,true),pick:id=>select(id,false),refresh:()=>pins()};
 if(location.hash==='#fukuoka')setTab('map');
 }
 </script>
@@ -806,6 +810,7 @@ if(location.hash==='#fukuoka')setTab('map');
     <div class="pl-days" id="plDays" role="group" aria-label="날짜 선택"></div>
     <div class="pl-bar">
       <span class="pl-clip" id="plClip" aria-live="polite"></span>
+      <span class="pl-clip sync-s"></span>
     </div>
     <div class="pl-table" id="plTable"></div>
     <div class="pl-mapbox">
@@ -841,7 +846,8 @@ const hh=h=>String(h).padStart(2,'0')+':00';
 let S={days:[{id:'d1',date:''},{id:'d2',date:''},{id:'d3',date:''}],cells:{},cur:'d1'};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.days)&&r.days.length&&r.cells&&typeof r.cells==='object')S={days:r.days,cells:r.cells,cur:r.cur}}catch(e){}
 if(!S.days.some(d=>d.id===S.cur))S.cur=S.days[0].id;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{persist();syncSchedule()};
 let sel=null,clip=null,armed=null,armT=0,dragSrc=null,pickK=null,pickCat='all';
 const P=id=>FK.DATA.find(d=>d.id===id);
 const key=(d,h)=>d+'|'+h;
@@ -968,6 +974,68 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();act('clear',k)}
  else if(e.key==='Enter'){const i=cellEl(k).querySelector('.pl-memo');if(i){e.preventDefault();i.focus()}}
  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const h=+k.split('|')[1]+(e.key==='ArrowDown'?1:-1);if(HOURS.includes(h)){e.preventDefault();const nk=key(S.cur,h);selectCell(nk);focusCell(nk)}}});
+
+let sOn=false,sDead=false,sRev='',sBusy=false,sT=0,sNeed=false;
+const bC={},bP={};
+const setSS=t=>document.querySelectorAll('.sync-s').forEach(e=>e.textContent=t);
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+async function api(method,body,q){
+ const h={'Content-Type':'application/json'};try{const p=localStorage.getItem('fkpass');if(p)h['x-passcode']=p}catch(e){}
+ const r=await fetch('/api/state'+(q||''),{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ if(r.status===401){let p=null;try{p=prompt('공용 비밀번호를 입력하세요')}catch(e){}if(p){try{localStorage.setItem('fkpass',p)}catch(e){}return api(method,body,q)}throw new Error('401')}
+ if(!r.ok)throw new Error(String(r.status));return r.json()}
+const myList=()=>FK.DATA.filter(d=>d.my);
+const cellStr=k=>S.cells[k]?JSON.stringify(S.cells[k]):null;
+const typing=()=>{const a=document.activeElement;return!!(a&&a.classList&&a.classList.contains('pl-memo'))};
+function applyServer(d){
+ const cells={};for(const[k,v]of Object.entries(d.cells||{})){if(!/^d[0-9a-z]+\|\d{1,2}$/.test(k))continue;try{const c=JSON.parse(v);if(c&&typeof c==='object')cells[k]=v}catch(e){}}
+ let changed=false;
+ new Set([...Object.keys(S.cells),...Object.keys(cells)]).forEach(k=>{
+  const local=cellStr(k),base=bC[k]==null?null:bC[k];
+  if(local!==base)return;
+  const sv=cells[k]==null?null:cells[k];
+  if(sv===local)return;
+  if(sv==null)delete S.cells[k];else{const c=JSON.parse(sv);S.cells[k]={p:String(c.p||''),t:String(c.t||'')}}
+  changed=true});
+ Object.keys(bC).forEach(k=>delete bC[k]);Object.assign(bC,cells);
+ const places={};for(const[k,v]of Object.entries(d.places||{})){try{const p=FK.clean(JSON.parse(v));if(p&&p.id===k)places[k]=JSON.stringify(p)}catch(e){}}
+ const lm={};myList().forEach(p=>lm[p.id]=JSON.stringify(p));
+ const next=[];let pc=false;
+ new Set([...Object.keys(lm),...Object.keys(places)]).forEach(id=>{
+  const local=lm[id]==null?null:lm[id],base=bP[id]==null?null:bP[id],sv=places[id]==null?null:places[id];
+  const use=local!==base?local:sv;
+  if(use!==local)pc=true;
+  if(use!=null)next.push(JSON.parse(use))});
+ Object.keys(bP).forEach(k=>delete bP[k]);Object.assign(bP,places);
+ if(pc)FK.setMy(next);
+ if(changed){persist();if(!$('planView').hidden){if(typing())sNeed=true;else render()}}}
+async function poll(){
+ if(sBusy||sDead||document.hidden)return;sBusy=true;
+ try{const d=await api('GET',null,'?rev='+encodeURIComponent(sRev));
+  const first=!sOn;sOn=true;
+  if(!d.same){applyServer(d);sRev=d.rev}
+  setSS('공유 중 · '+hhmm()+' 동기화');
+  if(first)syncSchedule()}
+ catch(e){const m=e.message;
+  if(!sOn||m==='404'){sDead=true;setSS(m==='503'?'공유 저장소가 아직 연결되지 않았어요 (이 기기에만 저장)':m==='401'?'비밀번호가 필요해요 (이 기기에만 저장)':'이 기기에만 저장돼요')}
+  else setSS('연결이 끊겼어요 · 다시 시도 중')}
+ sBusy=false}
+function syncSchedule(){if(!sOn)return;clearTimeout(sT);sT=setTimeout(send,350)}
+async function send(){
+ const ops=[],sentC={},sentP={};
+ new Set([...Object.keys(S.cells),...Object.keys(bC)]).forEach(k=>{const l=cellStr(k),b=bC[k]==null?null:bC[k];if(l!==b){ops.push({t:'cell',k,v:l});sentC[k]=l}});
+ const lm={};myList().forEach(p=>lm[p.id]=JSON.stringify(p));
+ new Set([...Object.keys(lm),...Object.keys(bP)]).forEach(id=>{const l=lm[id]==null?null:lm[id],b=bP[id]==null?null:bP[id];if(l!==b){ops.push({t:'place',k:id,v:l});sentP[id]=l}});
+ if(!ops.length)return;
+ try{await api('POST',{ops});
+  for(const[k,v]of Object.entries(sentC)){if(v==null)delete bC[k];else bC[k]=v}
+  for(const[k,v]of Object.entries(sentP)){if(v==null)delete bP[k];else bP[k]=v}
+  setSS('공유 중 · '+hhmm()+' 저장됨');sRev=''}
+ catch(e){setSS('저장하지 못했어요 · 다시 시도 중');sT=setTimeout(send,4000)}}
+window.PlanSync={schedule:syncSchedule};
+$('plTable').addEventListener('focusout',()=>setTimeout(()=>{if(sNeed&&!typing()){sNeed=false;render()}},50));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+setInterval(poll,12000);poll();
 if(!location.hash||location.hash==='#plan')setTab('plan');
 }
 </script>
