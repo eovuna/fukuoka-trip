@@ -62,6 +62,7 @@ button,input,select{font:inherit;color:inherit}
     <button class="tab" role="tab" id="t-map" data-t="map" aria-selected="false">지도</button>
     <button class="tab" role="tab" id="t-food" data-t="food" aria-selected="false">맛집</button>
     <button class="tab" role="tab" id="t-wish" data-t="wish" aria-selected="false">가고싶어요</button>
+    <button class="tab" role="tab" id="t-memo" data-t="memo" aria-selected="false">메모</button>
     <button class="tab" role="tab" id="t-shop" data-t="shop" aria-selected="false">쇼핑템</button>
     <button class="tab" role="tab" id="t-cv" data-t="cv" aria-selected="false">편의점</button>
   </div>
@@ -547,13 +548,13 @@ const TX={shop:['인스타에서 가장 많이 추천한 일본 쇼핑템','',''
 cv:['인스타에서 가장 많이 추천한 일본 편의점템','','','메뉴·편의점으로 검색 (예: 고구마, 로손, 푸딩)']};
 const REF={shop:['일본 쇼핑 추천 모음 ↗','https://hyeeat0001.pages.dev/','hyeeat0001.pages.dev'],cv:['영맛살의 일본 편의점 도감 ↗','https://convini.youngmatsal.workers.dev/','convini.youngmatsal.workers.dev']};
 const HIDE=['.ctl','main.wrap','#podium','#tipsShop','#tipsCv','.fine'];
-const HASH={plan:'#plan',map:'#fukuoka',food:'#food',wish:'#wish',shop:'#shopping',cv:'#conbini'};
-function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish'||t==='food';
- window.showMap&&showMap(t==='map');window.showPlan&&showPlan(t==='plan');window.showWish&&showWish(t==='wish');window.showFood&&showFood(t==='food');
+const HASH={plan:'#plan',map:'#fukuoka',food:'#food',wish:'#wish',memo:'#memo',shop:'#shopping',cv:'#conbini'};
+function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish'||t==='food'||t==='memo';
+ window.showMap&&showMap(t==='map');window.showPlan&&showPlan(t==='plan');window.showWish&&showWish(t==='wish');window.showFood&&showFood(t==='food');window.showMemo&&showMemo(t==='memo');
  HIDE.forEach(s=>{const e=document.querySelector(s);if(e)e.style.display=alt?'none':''});
  if(alt){document.getElementById('lead').hidden=true;document.getElementById('note').hidden=true;
-  document.getElementById('ref').style.display=t==='map'?'none':'';document.getElementById('ref').innerHTML=t==='food'?'<span>안내</span><span>사진·별점·키워드는 구글지도 기준이에요. 별점 분포는 전체 리뷰 집계, 키워드는 리뷰에서 자주 나온 주제어, 한 줄 요약은 이를 바탕으로 정리했어요.</span>':t==='wish'?'<span>안내</span><span>지도에서 장소를 열고 「♡ 가고싶어요」를 누르면 여기에 모여요. 다른 사람이 찜한 곳도 함께 보여요.</span>':'<span>안내</span><span>지도에서 고른 장소를 시간 칸에 넣고, 빈 칸엔 메모를 적어요. 일정은 이 브라우저에 자동 저장돼요.</span>';
-  document.getElementById('title').textContent=t==='map'?'후쿠오카 쇼핑·맛집·관광 지도':t==='wish'?'가고싶어요':t==='food'?'후쿠오카 맛집':'후쿠오카 여행 일정';document.getElementById('title').classList.toggle('one',t==='map');
+  document.getElementById('ref').style.display=t==='map'?'none':'';document.getElementById('ref').innerHTML=t==='food'?'<span>안내</span><span>사진·별점·키워드는 구글지도 기준이에요. 별점 분포는 전체 리뷰 집계, 키워드는 리뷰에서 자주 나온 주제어, 한 줄 요약은 이를 바탕으로 정리했어요.</span>':t==='memo'?'<span>안내</span><span>적는 대로 자동 저장돼요. 공유 저장소가 연결돼 있으면 같이 여행하는 사람들과 함께 보고 고칠 수 있어요.</span>':t==='wish'?'<span>안내</span><span>지도에서 장소를 열고 「♡ 가고싶어요」를 누르면 여기에 모여요. 다른 사람이 찜한 곳도 함께 보여요.</span>':'<span>안내</span><span>지도에서 고른 장소를 시간 칸에 넣고, 빈 칸엔 메모를 적어요. 일정은 이 브라우저에 자동 저장돼요.</span>';
+  document.getElementById('title').textContent=t==='map'?'후쿠오카 쇼핑·맛집·관광 지도':t==='wish'?'가고싶어요':t==='memo'?'메모':t==='food'?'후쿠오카 맛집':'후쿠오카 여행 일정';document.getElementById('title').classList.toggle('one',t==='map');
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   if(push)try{history.replaceState(null,'',HASH[t])}catch(e){}
   return}
@@ -564,7 +565,7 @@ function setTab(t,push){const alt=t==='map'||t==='plan'||t==='wish'||t==='food';
  if(push)try{history.replaceState(null,'',tab==='cv'?'#conbini':'#shopping')}catch(e){}
  chips();podium();render();}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.t,true)});
-window.addEventListener('hashchange',()=>setTab(({'#conbini':'cv','#fukuoka':'map','#shopping':'shop','#wish':'wish','#food':'food'})[location.hash]||'plan'));
+window.addEventListener('hashchange',()=>setTab(({'#conbini':'cv','#fukuoka':'map','#shopping':'shop','#wish':'wish','#memo':'memo','#food':'food'})[location.hash]||'plan'));
 $chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;$chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 
 function render(){
@@ -831,6 +832,10 @@ if(location.hash==='#fukuoka')setTab('map');
 .wish-card .sub{font-size:13px;color:var(--mute)}
 .wish-note{font-size:14px;background:var(--shelf);border-radius:10px;padding:10px}
 .wish-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+#wsGoogle{position:absolute;inset:0;display:none}#wsMap.gm #wsGoogle{display:block}#wsMap.gm #wsBg,#wsMap.gm .pl-pins,#wsMap.gm .pl-attr{display:none}
+.ws-mapbox{margin:14px 0 16px}.ws-mapbox h3{font-size:18px}
+.ws-pin{cursor:pointer;line-height:20px;font-size:12px}
+.wish-card{transition:box-shadow .2s,border-color .2s}.wish-card.hl{border-color:var(--r);box-shadow:0 0 0 3px rgba(229,38,42,.2)}
 .wish-empty{grid-column:1/-1;padding:28px 12px;text-align:center;color:var(--mute)}
 #plGoogle{position:absolute;inset:0;display:none}.pl-map.gm #plGoogle{display:block}.pl-map.gm #plBg,.pl-map.gm #plSvg,.pl-map.gm .pl-pins,.pl-map.gm .pl-attr{display:none}
 .pl-mapbox{margin-top:22px}.pl-mapbox h3{font-size:20px;margin:0 0 10px}
@@ -844,6 +849,15 @@ if(location.hash==='#fukuoka')setTab('map');
 .pl-route i{flex:none;width:24px;height:24px;border-radius:50%;background:#e5262a;color:#fff;font:700 12px/24px sans-serif;text-align:center}
 .pl-route i.h{background:#2b4dd6}
 .pl-route em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+#memoView{padding:18px 0 48px}
+.mm-q{flex:1 1 180px;min-width:0;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px;align-items:start}
+.mm-card{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:8px}
+.mm-card:focus-within{border-color:var(--ink)}
+.mm-text{width:100%;box-sizing:border-box;min-height:96px;resize:none;overflow:hidden;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15.5px;line-height:1.55;outline:none}
+.mm-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}
+.mm-del.arm{background:var(--r);color:#fff;border-color:var(--r)}
+@media(max-width:520px){.top .tabs{overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:-4px}.top .tabs::-webkit-scrollbar{display:none}}
 @media(max-width:520px){.tab{padding:0 12px;font-size:16px;white-space:nowrap}.pl-row{grid-template-columns:56px minmax(0,1fr)}}
 </style>
 <section id="foodView" hidden>
@@ -864,7 +878,27 @@ if(location.hash==='#fukuoka')setTab('map');
       <label class="pl-lab"><input type="checkbox" id="wsMine"> 내가 찜한 것만</label>
       <span class="pl-clip sync-s"></span>
     </div>
+    <div class="pl-mapbox ws-mapbox">
+      <h3 id="wsMapT">가고싶어요 지도</h3>
+      <div class="pl-map" id="wsMap">
+        <img id="wsBg" alt="가고싶어요 지도" draggable="false">
+        <div class="pl-pins" id="wsPins"></div>
+        <div id="wsGoogle"></div>
+        <span class="pl-attr">지도 © OpenStreetMap contributors</span>
+      </div>
+    </div>
     <div class="wish-grid" id="wsList"></div>
+  </div>
+</section>
+<section id="memoView" hidden>
+  <div class="wrap">
+    <div class="pl-bar">
+      <button type="button" class="pl-btn mm-new" id="mmNew">+ 새 메모</button>
+      <input type="search" class="mm-q" id="mmQ" placeholder="메모 검색" aria-label="메모 검색">
+      <span class="pl-clip" id="mmCnt"></span>
+      <span class="pl-clip sync-s"></span>
+    </div>
+    <div class="mm-grid" id="mmList"></div>
   </div>
 </section>
 <section id="planView" hidden>
@@ -998,7 +1032,7 @@ window.PlanAPI={mount(el,id){
   if(x==null){msg.textContent='이 날은 빈 시간이 없어요. 다른 날을 골라 주세요.';return}
   msg.textContent=dayName(ds.value)+' '+hh(x)+'에 넣었어요.'+(x!==want?' (고른 시간이 차 있어서 가까운 빈 시간으로 넣었어요)':'');
   const b=document.createElement('button');b.type='button';b.textContent='일정 보기';b.onclick=()=>setTab('plan',true);msg.appendChild(b);fill()})}};
-window.PlanAPI.gmReady=()=>renderMap();window.PlanAPI.gmFail=()=>{PM.g=null;$('plMap').classList.remove('gm');renderMap()};
+window.PlanAPI.gmReady=()=>{renderMap();renderWishMap()};window.PlanAPI.gmFail=()=>{PM.g=null;WM.g=null;$('plMap').classList.remove('gm');$('wsMap').classList.remove('gm');renderMap();renderWishMap()};
 window.showPlan=function(on){$('planView').hidden=!on;if(on){if(window.GMAP)GMAP.load();render()}};
 $('plDays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  S.cur=b.dataset.d;sel=null;save();render()});
@@ -1046,19 +1080,46 @@ const persistW=()=>{try{localStorage.setItem('fkwish1',JSON.stringify([...mine])
 const wcount=id=>(others[id]?others[id].size:0)+(mine.has(id)?1:0);
 let wsCat='all',wm=null;
 function toggleWish(id){if(mine.has(id))mine.delete(id);else mine.add(id);persistW();syncSchedule();renderWishAll()}
+function wishList(){const q=$('wsMine').checked;return FK.DATA.filter(d=>d.c!=='h'&&wcount(d.id)>0&&(!q||mine.has(d.id))&&(wsCat==='all'||d.c===wsCat)).sort((a,b)=>wcount(b.id)-wcount(a.id)||(b.rc||0)-(a.rc||0))}
+const WM={g:null,mk:[],iw:null};
+function wishFocus(id){const c=$('wsList').querySelector(`[data-card="${CSS.escape(id)}"]`);if(!c)return;$('wsList').querySelectorAll('.wish-card.hl').forEach(x=>x.classList.remove('hl'));c.classList.add('hl');c.scrollIntoView({behavior:'smooth',block:'center'})}
+function renderWishMap(){
+ if($('wishView').hidden||!window.FK)return;
+ const CT=FK.CATS,hot=FK.DATA.find(d=>d.id==='HOTEL'),list=wishList().filter(d=>d.lat!=null&&d.lng!=null);
+ $('wsMapT').textContent='가고싶어요 지도 · '+list.length+'곳';
+ const g=gOn();$('wsMap').classList.toggle('gm',g);
+ if(g){try{
+  if(!WM.g){WM.g=new google.maps.Map($('wsGoogle'),{center:{lat:33.5885,lng:130.4075},zoom:13,gestureHandling:'cooperative',mapTypeControl:false,streetViewControl:false,fullscreenControl:false,clickableIcons:false});WM.iw=new google.maps.InfoWindow()}
+  else google.maps.event.trigger(WM.g,'resize');
+  WM.mk.forEach(m=>m.setMap(null));WM.iw.close();
+  const ll=d=>({lat:d.lat,lng:d.lng}),ic=(c,sc,st)=>({path:google.maps.SymbolPath.CIRCLE,scale:sc,fillColor:c,fillOpacity:1,strokeColor:st||'#fff',strokeWeight:2});
+  WM.mk=list.map(d=>{const m=new google.maps.Marker({position:ll(d),map:WM.g,title:d.n,label:{text:CT[d.c][2],fontSize:'12px'},icon:ic(CT[d.c][1],12,mine.has(d.id)?'#111':'#fff'),zIndex:2+wcount(d.id)});
+   m.addListener('click',()=>{WM.iw.setContent(`<div style="font:14px/1.4 sans-serif"><b>${esc(d.n)}</b><br>${mine.has(d.id)?'♥':'♡'} 가고싶어요 ${wcount(d.id)}</div>`);WM.iw.open({map:WM.g,anchor:m});wishFocus(d.id)});return m});
+  if(hot)WM.mk.push(new google.maps.Marker({position:ll(hot),map:WM.g,title:hot.n,label:{text:'🏨',fontSize:'14px'},icon:ic('#2b4dd6',14),zIndex:1}));
+  if(list.length){const b=new google.maps.LatLngBounds();list.concat(hot?[hot]:[]).forEach(d=>b.extend(ll(d)));WM.g.fitBounds(b,48);if(list.length===1)google.maps.event.addListenerOnce(WM.g,'idle',()=>{if(WM.g.getZoom()>15)WM.g.setZoom(15)})}
+  else if(hot){WM.g.setCenter(ll(hot));WM.g.setZoom(14)}
+ }catch(e){$('wsMap').classList.remove('gm');WM.g=null}}
+ if(!$('wsMap').classList.contains('gm')){
+  const all=list.concat(hot?[hot]:[]);let vk='far';
+  for(const k of['core','city','far']){if(all.every(d=>{const p=proj(VW[k],d);return p[0]>.03&&p[0]<.97&&p[1]>.04&&p[1]<.96})){vk=k;break}}
+  const v=VW[vk],pt=d=>{const p=proj(v,d);return[p[0]*100,p[1]*100]};
+  $('wsBg').src=v.img;
+  $('wsPins').innerHTML=list.map(d=>{const p=pt(d);return`<span class="pl-pin ws-pin" data-id="${esc(d.id)}" style="left:${p[0]}%;top:${p[1]}%;background:${CT[d.c][1]}${mine.has(d.id)?';border-color:#111':''}" title="${esc(d.n)} · ♥${wcount(d.id)}">${CT[d.c][2]}</span>`}).join('')+(hot?(()=>{const p=pt(hot);return`<span class="pl-pin h" style="left:${p[0]}%;top:${p[1]}%" title="${esc(hot.n)}">🏨</span>`})():'')}
+}
 function renderWish(){
  const CT=FK.CATS,q=$('wsMine').checked;
  $('wsChips').innerHTML=[['all','전체','#888']].concat(['s','f','t'].map(c=>[c,CT[c][0],CT[c][1]])).map(([c,l,col])=>`<button type="button" class="mv-chip" data-c="${c}" aria-pressed="${wsCat===c}"><i style="background:${col}"></i>${l}</button>`).join('');
- const list=FK.DATA.filter(d=>d.c!=='h'&&wcount(d.id)>0&&(!q||mine.has(d.id))&&(wsCat==='all'||d.c===wsCat)).sort((a,b)=>wcount(b.id)-wcount(a.id)||(b.rc||0)-(a.rc||0));
- $('wsList').innerHTML=list.length?list.map(d=>`<div class="wish-card"><div class="wish-top"><span class="mv-dot" style="background:${CT[d.c][1]}"></span><b>${esc(d.n)}</b></div><div class="sub">${esc(d.t)}${d.r?' · ★'+d.r:''}${d.p?' · '+esc(d.p):''}${d.my?' · 내가 등록':''}</div>${d.w?`<div class="wish-note">${esc(d.w)}</div>`:''}<div class="wish-act"><button type="button" class="wish-btn" data-a="like" data-id="${d.id}" aria-pressed="${mine.has(d.id)}">${mine.has(d.id)?'♥':'♡'} 가고싶어요 <b>${wcount(d.id)}</b></button><button type="button" class="pl-btn" data-a="map" data-id="${d.id}">지도에서 보기</button></div></div>`).join(''):`<div class="wish-empty">${q?'내가 찜한 곳이 없어요.':'아직 찜한 곳이 없어요.'} 지도에서 장소를 열고 「♡ 가고싶어요」를 눌러 보세요.<br><br><button type="button" class="pl-btn" data-a="gomap">지도 보러 가기</button></div>`}
-function renderWishAll(){if(!$('wishView').hidden)renderWish();if(wm&&wm.el.isConnected)wm.draw();window.FoodWish&&FoodWish()}
+ const list=wishList();
+ $('wsList').innerHTML=list.length?list.map(d=>`<div class="wish-card" data-card="${esc(d.id)}"><div class="wish-top"><span class="mv-dot" style="background:${CT[d.c][1]}"></span><b>${esc(d.n)}</b></div><div class="sub">${esc(d.t)}${d.r?' · ★'+d.r:''}${d.p?' · '+esc(d.p):''}${d.my?' · 내가 등록':''}</div>${d.w?`<div class="wish-note">${esc(d.w)}</div>`:''}<div class="wish-act"><button type="button" class="wish-btn" data-a="like" data-id="${d.id}" aria-pressed="${mine.has(d.id)}">${mine.has(d.id)?'♥':'♡'} 가고싶어요 <b>${wcount(d.id)}</b></button><button type="button" class="pl-btn" data-a="map" data-id="${d.id}">지도에서 보기</button></div></div>`).join(''):`<div class="wish-empty">${q?'내가 찜한 곳이 없어요.':'아직 찜한 곳이 없어요.'} 지도에서 장소를 열고 「♡ 가고싶어요」를 눌러 보세요.<br><br><button type="button" class="pl-btn" data-a="gomap">지도 보러 가기</button></div>`}
+function renderWishAll(){if(!$('wishView').hidden){renderWish();renderWishMap()}if(wm&&wm.el.isConnected)wm.draw();window.FoodWish&&FoodWish()}
 window.Wish={mount(el,id){if(id==='HOTEL'){el.innerHTML='';wm=null;return}
  const draw=()=>{const on=mine.has(id);el.innerHTML=`<button type="button" class="wish-btn" aria-pressed="${on}"><span aria-hidden="true">${on?'♥':'♡'}</span> 가고싶어요 <b>${wcount(id)}</b></button>`};
  draw();wm={el,draw};el.onclick=e=>{if(e.target.closest('.wish-btn'))toggleWish(id)}},
  has:id=>mine.has(id),count:id=>wcount(id),toggle:id=>toggleWish(id)};
-window.showWish=function(on){$('wishView').hidden=!on;if(on)renderWish()};
-$('wsChips').addEventListener('click',e=>{const b=e.target.closest('.mv-chip');if(b){wsCat=b.dataset.c;renderWish()}});
-$('wsMine').addEventListener('change',renderWish);
+window.showWish=function(on){$('wishView').hidden=!on;if(on){if(window.GMAP)GMAP.load();renderWish();renderWishMap()}};
+$('wsPins').addEventListener('click',e=>{const p=e.target.closest('.ws-pin');if(p)wishFocus(p.dataset.id)});
+$('wsChips').addEventListener('click',e=>{const b=e.target.closest('.mv-chip');if(b){wsCat=b.dataset.c;renderWish();renderWishMap()}});
+$('wsMine').addEventListener('change',()=>{renderWish();renderWishMap()});
 $('wsList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='like')toggleWish(b.dataset.id);else if(a==='map'){setTab('map',true);FK.select(b.dataset.id)}else if(a==='gomap')setTab('map',true)});
 let sOn=false,sDead=false,sRev='',sBusy=false,sT=0,sNeed=false;
@@ -1093,7 +1154,7 @@ function applyServer(d){
   if(use!==local)pc=true;
   if(use!=null)next.push(JSON.parse(use))});
  Object.keys(bP).forEach(k=>delete bP[k]);Object.assign(bP,places);
- applyWish(d);
+ applyWish(d);applyMemo(d);
  if(pc)FK.setMy(next);
  if(changed){persist();if(!$('planView').hidden){if(typing())sNeed=true;else render()}}}
 function applyWish(d){
@@ -1126,18 +1187,53 @@ async function send(){
  new Set([...Object.keys(lm),...Object.keys(bP)]).forEach(id=>{const l=lm[id]==null?null:lm[id],b=bP[id]==null?null:bP[id];if(l!==b){ops.push({t:'place',k:id,v:l});sentP[id]=l}});
  const sentW={};
  new Set([...mine,...Object.keys(bW).map(k=>k.split('|')[1])]).forEach(id=>{const l=mine.has(id)?WRAW:null,b=bW[wkey(id)]==null?null:bW[wkey(id)];if(l!==b){ops.push({t:'cell',k:wkey(id),v:l});sentW[wkey(id)]=l}});
+ const sentM={};
+ new Set([...Object.keys(MEMO),...Object.keys(bMemo)]).forEach(id=>{const l=mStr(id),b=bMemo[id]==null?null:bMemo[id];if(l!==b){ops.push({t:'memo',k:id,v:l});sentM[id]=l}});
  if(!ops.length)return;
  try{await api('POST',{ops});
+  for(const[k,v]of Object.entries(sentM)){if(v==null)delete bMemo[k];else bMemo[k]=v}
   for(const[k,v]of Object.entries(sentW)){if(v==null)delete bW[k];else bW[k]=v}
   for(const[k,v]of Object.entries(sentC)){if(v==null)delete bC[k];else bC[k]=v}
   for(const[k,v]of Object.entries(sentP)){if(v==null)delete bP[k];else bP[k]=v}
   setSS('공유 중 · '+hhmm()+' 저장됨');sRev=''}
  catch(e){setSS('저장하지 못했어요 · 다시 시도 중');sT=setTimeout(send,4000)}}
+const MRE=/^([a-z0-9]{4,24})$/,MMAX=10000,MEMO={},bMemo={};
+let mQ='',mNeed=false;
+function mClean(v){return v&&typeof v==='object'?{b:String(v.b||'').slice(0,MMAX),u:+v.u||0}:null}
+try{const o=JSON.parse(localStorage.getItem('fkmemo1')||'{}');for(const[k,v]of Object.entries(o)){const c=mClean(v);if(c&&MRE.test(k))MEMO[k]=c}}catch(e){}
+const persistM=()=>{try{localStorage.setItem('fkmemo1',JSON.stringify(MEMO))}catch(e){}};
+const mStr=id=>MEMO[id]?JSON.stringify(MEMO[id]):null;
+const mTyping=()=>{const a=document.activeElement;return!!(a&&a.classList&&a.classList.contains('mm-text'))};
+const mWhen=u=>{if(!u)return'';const d=new Date(u),z=n=>String(n).padStart(2,'0');return`${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())} 수정`};
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function renderMemo(){
+ if($('memoView').hidden)return;
+ if(mTyping()){mNeed=true;return}
+ const q=mQ.trim().toLowerCase(),ids=Object.keys(MEMO).sort((a,b)=>MEMO[b].u-MEMO[a].u),list=ids.filter(id=>!q||MEMO[id].b.toLowerCase().includes(q));
+ $('mmCnt').textContent=ids.length?(q?list.length+' / ':'')+ids.length+'개':'';
+ $('mmList').innerHTML=list.length?list.map(id=>`<div class="mm-card"><textarea class="mm-text" data-id="${id}" maxlength="${MMAX}" placeholder="무엇이든 적어 두세요" aria-label="메모"></textarea><div class="mm-foot"><span class="mm-when">${mWhen(MEMO[id].u)}</span><button type="button" class="pl-btn mm-del" data-id="${id}">삭제</button></div></div>`).join(''):`<div class="wish-empty">${q?'검색 결과가 없어요.':'아직 메모가 없어요. 「+ 새 메모」를 눌러 적어 보세요.'}</div>`;
+ $('mmList').querySelectorAll('.mm-text').forEach(t=>{t.value=MEMO[t.dataset.id].b;grow(t)})}
+function applyMemo(d){
+ const sv={};for(const[k,v]of Object.entries(d.memos||{})){const m=MRE.exec(k);if(!m)continue;try{const c=mClean(JSON.parse(v));if(c)sv[m[1]]=JSON.stringify(c)}catch(e){}}
+ let ch=false;
+ new Set([...Object.keys(MEMO),...Object.keys(sv)]).forEach(id=>{const l=mStr(id),b=bMemo[id]==null?null:bMemo[id],x=sv[id]==null?null:sv[id];if(l!==b||x===l)return;if(x==null)delete MEMO[id];else MEMO[id]=JSON.parse(x);ch=true});
+ Object.keys(bMemo).forEach(k=>delete bMemo[k]);Object.assign(bMemo,sv);
+ if(ch){persistM();renderMemo()}}
+const mSave=()=>{persistM();syncSchedule()};
+window.showMemo=function(on){$('memoView').hidden=!on;if(on)renderMemo()};
+$('mmNew').addEventListener('click',()=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);MEMO[id]={b:'',u:Date.now()};mQ='';$('mmQ').value='';persistM();renderMemo();const t=$('mmList').querySelector(`.mm-text[data-id="${id}"]`);if(t)t.focus()});
+$('mmQ').addEventListener('input',e=>{mQ=e.target.value;renderMemo()});
+$('mmList').addEventListener('input',e=>{const t=e.target.closest('.mm-text');if(!t||!MEMO[t.dataset.id])return;const m=MEMO[t.dataset.id];m.b=t.value.slice(0,MMAX);m.u=Date.now();grow(t);const w=t.parentNode.querySelector('.mm-when');if(w)w.textContent=mWhen(m.u);mSave()});
+$('mmList').addEventListener('focusout',e=>{const t=e.target.closest('.mm-text');if(!t)return;const id=t.dataset.id;
+ setTimeout(()=>{if(MEMO[id]&&!MEMO[id].b.trim()&&document.activeElement!==t){delete MEMO[id];mSave();mNeed=true}if(mNeed&&!mTyping()){mNeed=false;renderMemo()}},50)});
+$('mmList').addEventListener('click',e=>{const b=e.target.closest('.mm-del');if(!b)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='삭제'}},3000);return}
+ delete MEMO[b.dataset.id];mSave();renderMemo()});
 window.PlanSync={schedule:syncSchedule};
 $('plTable').addEventListener('focusout',()=>setTimeout(()=>{if(sNeed&&!typing()){sNeed=false;render()}},50));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 setInterval(poll,12000);poll();
-if(!location.hash||location.hash==='#plan')setTab('plan');
+if(!location.hash||location.hash==='#plan')setTab('plan');else if(location.hash==='#memo')setTab('memo');
 }
 </script>
 <script>

@@ -31,20 +31,20 @@ module.exports = async (req, res) => {
       const [rv] = await redis([['GET', 'fk:rev']]);
       const rev = String(rv.result == null ? '0' : rv.result);
       if (have === rev) return res.status(200).json({ rev, same: true });
-      const [a, b] = await redis([['HGETALL', 'fk:cells'], ['HGETALL', 'fk:places']]);
-      return res.status(200).json({ rev, cells: toObj(a.result), places: toObj(b.result) });
+      const [a, b, m] = await redis([['HGETALL', 'fk:cells'], ['HGETALL', 'fk:places'], ['HGETALL', 'fk:memos']]);
+      return res.status(200).json({ rev, cells: toObj(a.result), places: toObj(b.result), memos: toObj(m.result) });
     }
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
       const ops = Array.isArray(body.ops) ? body.ops.slice(0, 200) : [];
       const cmds = [];
       for (const o of ops) {
-        const h = o.t === 'cell' ? 'fk:cells' : o.t === 'place' ? 'fk:places' : null;
+        const h = o.t === 'cell' ? 'fk:cells' : o.t === 'place' ? 'fk:places' : o.t === 'memo' ? 'fk:memos' : null;
         if (!h || typeof o.k !== 'string' || o.k.length > 80) continue;
         if (o.v == null) cmds.push(['HDEL', h, o.k]);
         else {
           const v = typeof o.v === 'string' ? o.v : JSON.stringify(o.v);
-          if (v.length <= (o.t === 'place' ? 200000 : 4000)) cmds.push(['HSET', h, o.k, v]);
+          if (v.length <= (o.t === 'place' ? 200000 : o.t === 'memo' ? 40000 : 4000)) cmds.push(['HSET', h, o.k, v]);
         }
       }
       if (cmds.length) {
