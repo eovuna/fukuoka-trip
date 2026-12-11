@@ -62,9 +62,9 @@ button,input,select{font:inherit;color:inherit}
     <button class="tab" role="tab" id="t-map" data-t="map" aria-selected="false">지도</button>
     <button class="tab" role="tab" id="t-food" data-t="food" aria-selected="false">맛집</button>
     <button class="tab" role="tab" id="t-wish" data-t="wish" aria-selected="false">가고싶어요</button>
-    <button class="tab" role="tab" id="t-memo" data-t="memo" aria-selected="false">메모</button>
     <button class="tab" role="tab" id="t-shop" data-t="shop" aria-selected="false">쇼핑템</button>
     <button class="tab" role="tab" id="t-cv" data-t="cv" aria-selected="false">편의점</button>
+    <button class="tab" role="tab" id="t-memo" data-t="memo" aria-selected="false">메모</button>
   </div>
 </header>
 
@@ -833,7 +833,11 @@ if(location.hash==='#fukuoka')setTab('map');
 .wish-note{font-size:14px;background:var(--shelf);border-radius:10px;padding:10px}
 .wish-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 #wsGoogle{position:absolute;inset:0;display:none}#wsMap.gm #wsGoogle{display:block}#wsMap.gm #wsBg,#wsMap.gm .pl-pins,#wsMap.gm .pl-attr{display:none}
-.ws-mapbox{margin:14px 0 16px}.ws-mapbox h3{font-size:18px}
+.ws-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;margin-top:14px;height:calc(100vh - 32px);height:calc(100dvh - 32px);min-height:420px;position:sticky;top:16px}
+.ws-mapbox{margin:0;display:flex;flex-direction:column;min-height:0}.ws-mapbox h3{font-size:18px;margin:0 0 8px}
+#wsMap.gm{flex:1;min-height:0;aspect-ratio:auto}
+.ws-grid .wish-grid{grid-template-columns:1fr;margin-top:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:2px 4px 2px 2px;min-height:0}
+@media(max-width:860px){.ws-grid{grid-template-columns:1fr;height:auto;min-height:0;position:static}#wsMap.gm{flex:none;height:55vh}.ws-grid .wish-grid{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}}
 .ws-pin{cursor:pointer;line-height:20px;font-size:12px}
 .wish-card{transition:box-shadow .2s,border-color .2s}.wish-card.hl{border-color:var(--r);box-shadow:0 0 0 3px rgba(229,38,42,.2)}
 .wish-empty{grid-column:1/-1;padding:28px 12px;text-align:center;color:var(--mute)}
@@ -878,6 +882,7 @@ if(location.hash==='#fukuoka')setTab('map');
       <label class="pl-lab"><input type="checkbox" id="wsMine"> 내가 찜한 것만</label>
       <span class="pl-clip sync-s"></span>
     </div>
+    <div class="ws-grid">
     <div class="pl-mapbox ws-mapbox">
       <h3 id="wsMapT">가고싶어요 지도</h3>
       <div class="pl-map" id="wsMap">
@@ -888,6 +893,7 @@ if(location.hash==='#fukuoka')setTab('map');
       </div>
     </div>
     <div class="wish-grid" id="wsList"></div>
+    </div>
   </div>
 </section>
 <section id="memoView" hidden>
@@ -1082,7 +1088,7 @@ let wsCat='all',wm=null;
 function toggleWish(id){if(mine.has(id))mine.delete(id);else mine.add(id);persistW();syncSchedule();renderWishAll()}
 function wishList(){const q=$('wsMine').checked;return FK.DATA.filter(d=>d.c!=='h'&&wcount(d.id)>0&&(!q||mine.has(d.id))&&(wsCat==='all'||d.c===wsCat)).sort((a,b)=>wcount(b.id)-wcount(a.id)||(b.rc||0)-(a.rc||0))}
 const WM={g:null,mk:[],iw:null};
-function wishFocus(id){const c=$('wsList').querySelector(`[data-card="${CSS.escape(id)}"]`);if(!c)return;$('wsList').querySelectorAll('.wish-card.hl').forEach(x=>x.classList.remove('hl'));c.classList.add('hl');c.scrollIntoView({behavior:'smooth',block:'center'})}
+function wishFocus(id){const c=$('wsList').querySelector(`[data-card="${CSS.escape(id)}"]`);if(!c)return;$('wsList').querySelectorAll('.wish-card.hl').forEach(x=>x.classList.remove('hl'));c.classList.add('hl');c.scrollIntoView({behavior:'smooth',block:'nearest'})}
 function renderWishMap(){
  if($('wishView').hidden||!window.FK)return;
  const CT=FK.CATS,hot=FK.DATA.find(d=>d.id==='HOTEL'),list=wishList().filter(d=>d.lat!=null&&d.lng!=null);
